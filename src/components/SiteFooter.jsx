@@ -28,9 +28,15 @@ const SiteFooter = () => {
   const [quote] = useState(() => movieQuotes[Math.floor(Math.random() * movieQuotes.length)])
 
   return (
-    <div className="site-footer__content">
-      <p className="site-footer__quote mono">“{quote}”</p>
-      <p className="site-footer__copyright mono">© {new Date().getFullYear()} Sandeep Nau80yal</p>
+    <div className="flex flex-col items-center">
+      <p className="mono max-w-[68ch] mx-auto mb-3 text-[#a0a0a0] text-xs md:text-[0.78rem] leading-[1.7] tracking-[0.025em] text-center">
+        <span className="text-[#087099] mr-1">“</span>
+        {quote}
+        <span className="text-[#087099] ml-1">”</span>
+      </p>
+      <p className="mono m-0 text-[#505050] text-[0.68rem] tracking-[0.05em] text-center">
+        © {new Date().getFullYear()} <span className="text-[#087099] font-medium hover:text-[#ffffff] transition-colors">Sandeep Nau80yal</span>
+      </p>
     </div>
   )
 }
