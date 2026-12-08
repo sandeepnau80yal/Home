@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Home from './pages/Home'
 import About from './pages/About'
 import Projects from './pages/Projects'
 import Contact from './pages/Contact'
+import WebRunnerGame from './pages/WebRunnerGame'
 import Nav from './components/Nav'
 import SiteFooter from './components/SiteFooter'
 import { Cursor } from '@/components/ui/cursor'
 
 const sections = ['home', 'about', 'projects', 'contact']
 
-const App = () => {
+const PortfolioPage = () => {
   const [activeSection, setActiveSection] = useState('home')
   const programmaticScrollRef = useRef(false)
   const settleTimerRef = useRef(null)
@@ -97,6 +99,7 @@ const App = () => {
     if (sections.includes(initialHash) && initialHash !== 'home') {
       requestAnimationFrame(() => scrollToSection(initialHash))
     } else {
+      window.scrollTo({ top: 0, behavior: 'auto' })
       handleScroll()
     }
 
@@ -110,9 +113,6 @@ const App = () => {
 
   return (
     <main className="relative bg-[#000000] min-h-screen text-[#f0f0f0]">
-      {/* Global smooth trailing hover cursor */}
-      <Cursor />
-
       {/* Right-docked section navigation */}
       <Nav activeSection={activeSection} onNavigate={scrollToSection} />
 
@@ -138,5 +138,35 @@ const App = () => {
     </main>
   )
 }
+
+const WebGamePage = () => {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [])
+
+  return <WebRunnerGame onBack={() => navigate('/')} />
+}
+
+const RouteScrollReset = () => {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (!hash) window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [pathname, hash])
+  return null
+}
+
+const App = () => (
+  <BrowserRouter>
+    <RouteScrollReset />
+    <Cursor />
+    <Routes>
+      <Route path="/" element={<PortfolioPage />} />
+      <Route path="/web" element={<WebGamePage />} />
+      <Route path="*" element={<PortfolioPage />} />
+    </Routes>
+  </BrowserRouter>
+)
 
 export default App

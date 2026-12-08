@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { SocialLinks } from '../components/SocialLinks'
 import { Button } from '@/components/ui/button'
 import { ArrowUpRight, ArrowDown } from 'lucide-react'
@@ -11,7 +12,23 @@ const Home = () => (
         </p>
         <h1 className="m-0 font-bold tracking-[-0.075em] text-[#ffffff] text-[clamp(3.2rem,6.2vw,5.2rem)] leading-[0.98] max-w-[13ch]">
           I build things<br />
-          <span className="text-[#0092cc] whitespace-nowrap">for the open web.</span>
+          <span className="text-[#0092cc] whitespace-nowrap">
+            for the open{' '}
+            <Link
+              to="/web"
+              data-cursor-hover
+              data-cursor-text="PLAY"
+              aria-label="Open secret Mario-style tech runner game"
+              className="group relative inline-block text-inherit no-underline transition-all duration-200 hover:text-[#a855f7] focus-visible:text-[#a855f7] hover:drop-shadow-[0_0_20px_rgba(168,85,247,0.85)] outline-none"
+            >
+              web
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-1 left-0 right-0 h-[3px] rounded-full bg-gradient-to-r from-[#a855f7] via-[#c084fc] to-[#a855f7] opacity-0 scale-x-50 group-hover:opacity-100 group-hover:scale-x-100 transition-all duration-200 shadow-[0_0_12px_rgba(168,85,247,0.9)]"
+              />
+            </Link>
+            .
+          </span>
         </h1>
         <p className="max-w-[34rem] mt-7 text-[#a0a0a0] text-[clamp(0.98rem,1.4vw,1.12rem)] leading-[1.8]">
           Hey, I'm Sandeep. I've built ephemeral chat rooms, a raycasting engine in Pygame, an EPUB reader, and a modded Minecraft server on AWS.
