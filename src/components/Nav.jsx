@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Home, User, FolderGit2, Mail } from 'lucide-react'
 import {
   TooltipProvider,
@@ -16,29 +15,14 @@ const navItems = [
 ]
 
 const Nav = ({ activeSection, onNavigate }) => {
-  const [localActive, setLocalActive] = useState('home')
-  const active = activeSection ?? localActive
-
-  const handleLinkClick = (id) => {
-    setLocalActive(id)
-    if (onNavigate) {
-      onNavigate(id)
-    } else {
-      document.getElementById(id)?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      })
-    }
-  }
-
   return (
     <TooltipProvider delayDuration={80}>
       <nav
         aria-label="Section navigation"
-        className="fixed right-3 md:right-8 top-1/2 -translate-y-1/2 z-50 h-[50vh] min-h-[280px] max-h-[500px] flex items-center"
+        className="section-nav fixed top-1/2 -translate-y-1/2 z-50 flex items-center"
       >
         <div
-          className="relative h-full w-12 md:w-14 flex flex-col items-center justify-between py-4 md:py-6 bg-[#000000]/85 backdrop-blur-xl border border-[#505050]/80 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.8),0_0_0_1px_rgba(255,255,255,0.05)] transition-all cursor-none [&_*]:cursor-none"
+          className="relative h-full w-12 md:w-14 flex flex-col items-center justify-between py-3 md:py-6 bg-[#000000]/85 backdrop-blur-xl border border-[#505050]/80 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.8),0_0_0_1px_rgba(255,255,255,0.05)] transition-all"
           role="group"
           aria-label="Portfolio sections"
           data-cursor-hover
@@ -47,20 +31,20 @@ const Nav = ({ activeSection, onNavigate }) => {
           <div className="w-1 h-1 rounded-full bg-[#087099]/70" aria-hidden="true" />
 
           {/* Section Logo / Icon Buttons */}
-          <div className="flex flex-col items-center gap-3 md:gap-5 my-auto">
+          <div className="flex flex-col items-center gap-1 md:gap-5 my-auto">
             {navItems.map(({ name, id, icon: Icon, index }) => {
-              const isActive = active === id
+              const isActive = activeSection === id
 
               return (
                 <Tooltip key={id}>
                   <TooltipTrigger asChild>
                     <button
                       type="button"
-                      onClick={() => handleLinkClick(id)}
+                      onClick={() => onNavigate(id)}
                       aria-current={isActive ? 'location' : undefined}
                       aria-label={`${name} section`}
                       className={cn(
-                        'group relative flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full transition-all duration-200 outline-none',
+                        'group relative flex items-center justify-center w-11 h-11 md:w-10 md:h-10 touch-manipulation focus-visible:ring-2 focus-visible:ring-white rounded-full transition-all duration-200 outline-none',
                         isActive
                           ? 'bg-[#0092cc] text-[#000000] shadow-[0_0_16px_rgba(0,146,204,0.55)] scale-105'
                           : 'text-[#a0a0a0] hover:text-[#ffffff] hover:bg-[#ffffff]/10'

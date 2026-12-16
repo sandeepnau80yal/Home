@@ -94,7 +94,7 @@ export function drawPlayer(ctx, player, boostActive, strength) {
 }
 
 export function drawUnemploymentDemon(ctx, demon, playerX, elapsed, rushActive) {
-  const dist = Math.max(0, playerX - (demon.x + 34))
+  const dist = Math.max(0, playerX - (demon.x + GAME_CONFIG.catchOffset))
   const danger = dist < 130 || rushActive
   const bob = Math.sin(elapsed * (rushActive ? 7.5 : 5.2)) * 6
   const cx = demon.x
@@ -253,11 +253,11 @@ export function drawPokemonBattleTransition(ctx, progress, elapsed) {
   ctx.restore()
 }
 
-export function drawRunnerScene(ctx, state, phase) {
+export function drawRunnerScene(ctx, state, phase, reducedMotion = false) {
   const { canvasWidth, canvasHeight, groundY, transitionDuration } = GAME_CONFIG
   ctx.save()
 
-  if (state.shakeTime > 0) {
+  if (!reducedMotion && state.shakeTime > 0) {
     const mag = state.shakeTime * 18
     ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag)
   }
@@ -265,7 +265,7 @@ export function drawRunnerScene(ctx, state, phase) {
   ctx.fillStyle = '#000000'
   ctx.fillRect(0, 0, canvasWidth, canvasHeight)
 
-  const demonDist = Math.max(0, state.player.x - (state.demon.x + 34))
+  const demonDist = Math.max(0, state.player.x - (state.demon.x + GAME_CONFIG.catchOffset))
   if (demonDist < 130) {
     const alpha = ((130 - demonDist) / 130) * 0.22
     const vig = ctx.createLinearGradient(0, 0, 220, 0)
@@ -508,7 +508,7 @@ export function drawRunnerScene(ctx, state, phase) {
     )
   }
 
-  if (phase === 'transition') {
+  if (!reducedMotion && phase === 'transition') {
     const progress = Math.min(1, state.transitionTimer / transitionDuration)
     drawPokemonBattleTransition(ctx, progress, state.elapsed)
   }

@@ -4,7 +4,7 @@ import {
   GAME_CONFIG,
   SPEED_CURVE_CONFIG,
   computeRunnerSpeed,
-} from './config'
+} from './config.js'
 import {
   ABYSS_DEATH_QUIP,
   DEATH_QUIPS,
@@ -13,7 +13,7 @@ import {
   SKILL_ITEMS,
   UI_COPY,
   WORLD_LABELS,
-} from './content'
+} from './content.js'
 
 export function aabbOverlap(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
@@ -66,6 +66,9 @@ function registerComboChain(state, playSfx) {
 function applyHazardHit(state, knockbackVy, label, playSfx) {
   const { player, demon } = state
   player.invulnTimer = 1.05
+  player.onGround = false
+  player.coyoteTimer = 0
+  player.canCutJump = false
   player.vy = knockbackVy
   player.scaleX = 1.24
   player.scaleY = 0.78
@@ -120,6 +123,7 @@ export function createInitialState(bestScore, difficulty = 'senior') {
       jumpsUsed: 0,
       coyoteTimer: 0,
       jumpBufferTimer: 0,
+      canCutJump: false,
       invulnTimer: 0,
       boostTimer: 0,
       runFrame: 0,
@@ -151,7 +155,8 @@ export function createInitialState(bestScore, difficulty = 'senior') {
 export function spawnNextChunk(state) {
   const { groundY, pixelsPerMeter, finishDistance, playerDefaultX } = GAME_CONFIG
   const startX = state.chunkCursor
-  const approxDist = Math.floor(state.distance + (startX + 310 - playerDefaultX) / pixelsPerMeter)
+  // Anchor the gate to the player's leading edge at the start of the run.
+  const gateX = playerDefaultX + state.player.w + finishDistance * pixelsPerMeter - state.worldOffset
 
   const pushGroundSegment = (x, w) => {
     const last = state.grounds[state.grounds.length - 1]
@@ -162,9 +167,11 @@ export function spawnNextChunk(state) {
     }
   }
 
-  if (!state.finishSpawned && approxDist >= finishDistance) {
+  // Leave room for the final pickups before the next terrain chunk.
+  if (!state.finishSpawned && gateX - startX < 800) {
     state.finishSpawned = true
-    pushGroundSegment(startX, 900)
+    const runwayWidth = gateX - startX + 600
+    pushGroundSegment(startX, runwayWidth)
     state.collectibles.push({
       x: startX + 70,
       y: groundY - 62,
@@ -184,13 +191,13 @@ export function spawnNextChunk(state) {
       taken: false,
     })
     state.finishLine = {
-      x: startX + 310,
+      x: gateX,
       y: groundY - 220,
       w: 36,
       h: 220,
       crossed: false,
     }
-    state.chunkCursor = startX + 900
+    state.chunkCursor = startX + runwayWidth
     return
   }
 
@@ -331,7 +338,6 @@ export function updateRunnerSimulation(state, dt, keys, callbacks) {
 
   const worldMove = state.scrollSpeed * dt
   state.worldOffset += worldMove
-  state.distance += worldMove / pixelsPerMeter
   state.score += worldMove * 0.08 * preset.scoreMultiplier
 
   for (const g of state.grounds) g.x -= worldMove
@@ -381,6 +387,11 @@ export function updateRunnerSimulation(state, dt, keys, callbacks) {
   }
   player.x = Math.max(playerMinX, Math.min(playerMaxX, player.x))
 
+  state.distance = Math.min(
+    GAME_CONFIG.finishDistance,
+    (state.worldOffset + player.x - playerDefaultX) / pixelsPerMeter
+  )
+
   if (player.onGround) {
     player.coyoteTimer = 0.1
     player.jumpsUsed = 0
@@ -396,6 +407,7 @@ export function updateRunnerSimulation(state, dt, keys, callbacks) {
       player.onGround = false
       player.coyoteTimer = 0
       player.jumpBufferTimer = 0
+      player.canCutJump = true
       player.jumpsUsed = 1
       player.scaleX = 0.84
       player.scaleY = 1.18
@@ -404,12 +416,19 @@ export function updateRunnerSimulation(state, dt, keys, callbacks) {
     } else if (player.jumpsUsed < 2) {
       player.vy = doubleJumpVelocity
       player.jumpBufferTimer = 0
+      player.canCutJump = true
       player.jumpsUsed = 2
       player.scaleX = 0.86
       player.scaleY = 1.16
       playSfx('jump', true)
       addParticles(state, player.x + player.w / 2, player.y + player.h, '#a855f7', 11, 140)
     }
+  }
+
+  // A quick tap can start and end between two simulation steps.
+  if (player.canCutJump && (!keys.jumpHeld || player.vy >= -240)) {
+    if (player.vy < -240) player.vy *= 0.62
+    player.canCutJump = false
   }
 
   const prevBottom = player.y + player.h
@@ -507,6 +526,7 @@ export function updateRunnerSimulation(state, dt, keys, callbacks) {
   }
 
   if (state.finishLine && !state.finishLine.crossed && player.x + player.w >= state.finishLine.x) {
+    state.distance = GAME_CONFIG.finishDistance
     state.finishLine.crossed = true
     state.transitionTimer = 0
     onFinishCrossed()
@@ -601,7 +621,7 @@ export function updateRunnerSimulation(state, dt, keys, callbacks) {
   }
   state.popups = state.popups.filter((pop) => pop.life > 0)
 
-  const caughtByDemon = !boostActive && demon.x + 42 >= player.x
+  const caughtByDemon = !boostActive && demon.x + GAME_CONFIG.catchOffset >= player.x
   const fellInAbyss = player.y > canvasHeight + 30
   if (caughtByDemon || fellInAbyss) {
     const quip = fellInAbyss

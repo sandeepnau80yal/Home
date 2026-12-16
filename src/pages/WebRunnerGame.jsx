@@ -26,12 +26,16 @@ import {
   updateRunnerSimulation,
 } from '@/game/web-runner'
 
+const emptyKeys = () => ({ left: false, right: false, jumpHeld: false })
+const stepSeconds = 1 / 120
+
 const WebRunnerGame = ({ onBack }) => {
   const canvasRef = useRef(null)
   const gameRef = useRef(null)
   const soundRef = useRef(null)
-  const keysRef = useRef({ left: false, right: false, jumpHeld: false })
+  const keysRef = useRef(emptyKeys())
   const rafRef = useRef(null)
+  const accumulatorRef = useRef(0)
   const lastTimeRef = useRef(0)
   const battleTimersRef = useRef([])
   const battleRef = useRef(null)
@@ -56,7 +60,7 @@ const WebRunnerGame = ({ onBack }) => {
     bugs: 0,
     combo: 0,
     maxCombo: 0,
-    demonGap: 22,
+    demonGap: 13,
     boost: false,
     progressPct: 0,
     isBossNear: false,
@@ -83,9 +87,14 @@ const WebRunnerGame = ({ onBack }) => {
     battleTimersRef.current = []
   }, [])
 
-  useEffect(() => clearBattleTimers, [clearBattleTimers])
+  useEffect(() => () => {
+    clearBattleTimers()
+    soundRef.current?.dispose()
+    soundRef.current = null
+  }, [clearBattleTimers])
 
   const setGamePhase = useCallback((nextPhase) => {
+    if (nextPhase !== 'playing') keysRef.current = emptyKeys()
     phaseRef.current = nextPhase
     setPhase(nextPhase)
   }, [])
@@ -107,9 +116,9 @@ const WebRunnerGame = ({ onBack }) => {
   )
 
   const syncHud = useCallback((state, extra = {}) => {
-    const gap = Math.max(0, Math.round((state.player.x - (state.demon.x + 34)) / 10))
+    const gap = Math.max(0, Math.round((state.player.x - (state.demon.x + GAME_CONFIG.catchOffset)) / GAME_CONFIG.pixelsPerMeter))
     const skills = Object.entries(state.skillsMap).map(([name, count]) => ({ name, count }))
-    const progressPct = Math.min(100, Math.round((state.distance / GAME_CONFIG.finishDistance) * 100))
+    const progressPct = Math.min(100, Math.floor((state.distance / GAME_CONFIG.finishDistance) * 100))
 
     setHud((prev) => ({
       ...prev,
@@ -143,17 +152,20 @@ const WebRunnerGame = ({ onBack }) => {
 
   const startOrRestart = useCallback(() => {
     clearBattleTimers()
+    window.scrollTo({ top: 0, behavior: 'instant' })
     const best = Math.max(getInitialBest(), gameRef.current?.best || 0)
     const fresh = createInitialState(best, difficultyRef.current)
     gameRef.current = fresh
     battleRef.current = null
-    keysRef.current = { left: false, right: false, jumpHeld: false }
+    keysRef.current = emptyKeys()
+    accumulatorRef.current = 0
+    if (!mutedRef.current) getSound().unlock()
     lastTimeRef.current = performance.now()
     updateSelectedMove(0)
     setBattle(null)
     syncHud(fresh, { isNewBest: false, achievements: [], wasInBattle: false })
     setGamePhase('playing')
-  }, [clearBattleTimers, setGamePhase, syncHud, updateSelectedMove])
+  }, [clearBattleTimers, getSound, setGamePhase, syncHud, updateSelectedMove])
 
   const rematchBoss = useCallback(() => {
     const state = gameRef.current
@@ -185,14 +197,11 @@ const WebRunnerGame = ({ onBack }) => {
 
   const releaseJump = useCallback(() => {
     keysRef.current.jumpHeld = false
-    const state = gameRef.current
-    if (state && state.player.vy < -240) {
-      state.player.vy *= 0.62
-    }
   }, [])
 
   const togglePause = useCallback(() => {
     if (phaseRef.current === 'playing') {
+      gameRef.current.player.jumpBufferTimer = 0
       setGamePhase('paused')
     } else if (phaseRef.current === 'paused') {
       lastTimeRef.current = performance.now()
@@ -200,10 +209,26 @@ const WebRunnerGame = ({ onBack }) => {
     }
   }, [setGamePhase])
 
+  useEffect(() => {
+    const pauseOnBlur = () => {
+      if (phaseRef.current === 'playing') togglePause()
+    }
+    const onVisibilityChange = () => {
+      if (document.hidden) pauseOnBlur()
+    }
+    window.addEventListener('blur', pauseOnBlur)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      window.removeEventListener('blur', pauseOnBlur)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [togglePause])
+
   const toggleMute = useCallback(() => {
     mutedRef.current = !mutedRef.current
+    if (!mutedRef.current) getSound().unlock()
     setMuted(mutedRef.current)
-  }, [])
+  }, [getSound])
 
   const executeBattleMove = useCallback(
     (moveId, moveIdx) => {
@@ -314,9 +339,17 @@ const WebRunnerGame = ({ onBack }) => {
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+      if (e.metaKey || e.altKey || e.ctrlKey) return
+      const activate = e.key === ' ' || e.key === 'Enter'
+      // Keep tabbed controls usable without triggering a second global action.
+      if (activate && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible')) {
+        return
+      }
+      if (activate || ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
         e.preventDefault()
       }
+
+      if (e.repeat) return
 
       if (e.key === 'm' || e.key === 'M') {
         toggleMute()
@@ -344,7 +377,6 @@ const WebRunnerGame = ({ onBack }) => {
       }
 
       if (phaseRef.current === 'battle') {
-        if (e.repeat) return
         if ((e.key === 'Enter' || e.key === ' ') && performance.now() < battleInputReadyAtRef.current) {
           return
         }
@@ -363,7 +395,7 @@ const WebRunnerGame = ({ onBack }) => {
       }
 
       if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
-        if (!e.repeat) triggerJump()
+        triggerJump()
       } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
         keysRef.current.left = true
       } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
@@ -411,19 +443,20 @@ const WebRunnerGame = ({ onBack }) => {
       gameRef.current = createInitialState(getInitialBest(), difficultyRef.current)
     }
 
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let hudTick = 0
 
     const step = (now) => {
       const canvas = canvasRef.current
       const state = gameRef.current
-      if (canvas && state) {
+      const phase = phaseRef.current
+      if (canvas && state && ['ready', 'playing', 'transition'].includes(phase)) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2)
-        if (
-          canvas.width !== GAME_CONFIG.canvasWidth * dpr ||
-          canvas.height !== GAME_CONFIG.canvasHeight * dpr
-        ) {
-          canvas.width = GAME_CONFIG.canvasWidth * dpr
-          canvas.height = GAME_CONFIG.canvasHeight * dpr
+        const width = Math.round(GAME_CONFIG.canvasWidth * dpr)
+        const height = Math.round(GAME_CONFIG.canvasHeight * dpr)
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width
+          canvas.height = height
         }
         const ctx = canvas.getContext('2d')
         if (ctx) {
@@ -431,10 +464,10 @@ const WebRunnerGame = ({ onBack }) => {
 
           const rawDt = (now - lastTimeRef.current) / 1000
           lastTimeRef.current = now
-          const dt = Math.min(Math.max(rawDt, 0), 0.04)
+          const dt = Math.min(Math.max(rawDt, 0), 0.1)
 
           if (phaseRef.current === 'playing') {
-            updateRunnerSimulation(state, dt, keysRef.current, {
+            const callbacks = {
               playSfx,
               onFinishCrossed: () => {
                 playSfx('encounter')
@@ -447,7 +480,13 @@ const WebRunnerGame = ({ onBack }) => {
                 syncHud(state, { score: finalScore, best, quip, isNewBest })
                 setGamePhase('gameover')
               },
-            })
+            }
+            // Keep collisions and jump height consistent across display refresh rates.
+            accumulatorRef.current += dt
+            while (accumulatorRef.current >= stepSeconds && phaseRef.current === 'playing') {
+              updateRunnerSimulation(state, stepSeconds, keysRef.current, callbacks)
+              accumulatorRef.current -= stepSeconds
+            }
 
             hudTick += dt
             if (hudTick >= 0.08 && phaseRef.current === 'playing') {
@@ -457,7 +496,7 @@ const WebRunnerGame = ({ onBack }) => {
           } else if (phaseRef.current === 'transition') {
             state.elapsed += dt
             state.transitionTimer += dt
-            if (state.transitionTimer >= GAME_CONFIG.transitionDuration) {
+            if (motion.matches || state.transitionTimer >= GAME_CONFIG.transitionDuration) {
               const initialBattle = createBattleState(state)
               battleRef.current = initialBattle
               battleInputReadyAtRef.current = performance.now() + 450
@@ -469,7 +508,7 @@ const WebRunnerGame = ({ onBack }) => {
             state.elapsed += dt
           }
 
-          drawRunnerScene(ctx, state, phaseRef.current)
+          drawRunnerScene(ctx, state, phaseRef.current, motion.matches)
         }
       }
 
@@ -495,12 +534,10 @@ const WebRunnerGame = ({ onBack }) => {
           ? UI_COPY.footerByState.runner
           : UI_COPY.footerByState.end
 
-  const expandViewportOnMobile = phase === 'battle' || phase === 'ready' || phase === 'victory'
-
   return (
     <div
       data-phase={phase}
-      className="min-h-screen w-full bg-[#000000] text-[#f0f0f0] flex flex-col justify-between py-4 px-4 sm:px-8"
+      className="game-page min-h-dvh w-full bg-[#000000] text-[#f0f0f0] flex flex-col justify-between py-4 px-4 sm:px-8"
     >
       {/* Shared Minimal Chrome Header */}
       <header className="w-full max-w-[1040px] mx-auto flex flex-wrap items-center justify-between gap-4">
@@ -550,26 +587,25 @@ const WebRunnerGame = ({ onBack }) => {
       </header>
 
       {/* Main Arena */}
-      <div className="w-full max-w-[1040px] mx-auto my-auto py-3">
+      <div className="game-arena w-full max-w-[1040px] mx-auto my-auto py-3">
         {isRunnerStage && <GameHud hud={hud} />}
 
         <div
-          className={`relative w-full rounded-lg overflow-hidden border border-[#505050]/60 bg-[#000000] shadow-[0_12px_40px_rgba(0,0,0,0.6)] ${
-            expandViewportOnMobile
-              ? 'min-h-[500px] sm:aspect-[960/540]'
-              : 'aspect-[960/540] min-h-[380px]'
+          className={`relative grid grid-cols-1 items-center w-full rounded-lg overflow-hidden border border-[#505050]/60 bg-[#000000] shadow-[0_12px_40px_rgba(0,0,0,0.6)] ${
+            isRunnerStage ? 'aspect-video' : 'min-h-[min(500px,75dvh)] sm:min-h-[min(56vw,585px)]'
           }`}
         >
           <canvas
             ref={canvasRef}
             onPointerDown={(e) => {
               if (phase === 'playing' && (e.button === 0 || e.pointerType !== 'mouse')) {
+                e.currentTarget.setPointerCapture(e.pointerId)
                 triggerJump()
               }
             }}
-            onPointerUp={releaseJump}
-            className={`block w-full h-full touch-none select-none ${
-              phase === 'battle' || phase === 'victory' ? 'hidden' : ''
+            onLostPointerCapture={releaseJump}
+            className={`absolute inset-0 w-full h-full touch-none select-none ${
+              !isRunnerStage && phase !== 'ready' ? 'hidden' : ''
             } ${phase === 'ready' ? 'hidden sm:block' : ''}`}
           />
 
@@ -610,7 +646,7 @@ const WebRunnerGame = ({ onBack }) => {
       </div>
 
       {/* Minimal Right-Aligned Context-Aware Keyboard Hints */}
-      <footer className="w-full max-w-[1040px] mx-auto flex justify-end text-[#a0a0a0] mono text-xs">
+      <footer className="game-keys w-full max-w-[1040px] mx-auto flex justify-end text-[#a0a0a0] mono text-xs">
         <span>{footerText}</span>
       </footer>
     </div>

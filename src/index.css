@@ -21,7 +21,6 @@
     font-family: 'Syne', sans-serif;
     background: #000000;
     color: #f0f0f0;
-    min-width: 320px;
     background-image:
       radial-gradient(ellipse 70% 35% at 50% -5%, rgba(0, 146, 204, 0.08), transparent 45rem),
       linear-gradient(rgba(80, 80, 80, 0.22) 1px, transparent 1px),
@@ -44,17 +43,6 @@
   }
 }
 
-@keyframes footer-quote-in {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
@@ -63,13 +51,125 @@
   }
 }
 
-/* Ensure the native mouse pointer / pointy cursor completely disappears across the entire site */
-@media (pointer: fine) {
+/* The fixed rail has its own gutter until the centered layout has room for it. */
+.portfolio {
+  --rail-offset: max(0.5rem, env(safe-area-inset-right));
+  --rail-width: 3rem;
+  --gutter: clamp(0.75rem, 4vw, 3rem);
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), calc(var(--rail-offset) + var(--rail-width) + 0.75rem));
+}
+
+.section-nav {
+  right: var(--rail-offset);
+  height: min(calc(100dvh - 1rem), clamp(280px, 50dvh, 500px));
+}
+
+@media (min-width: 48rem) {
+  .portfolio {
+    --rail-width: 3.5rem;
+    --rail-offset: max(2rem, env(safe-area-inset-right));
+  }
+}
+
+@media (min-width: 1340px) {
+  .portfolio {
+    padding-inline: 0;
+  }
+}
+
+@media (max-height: 320px) {
+  .section-nav > div {
+    padding-block: 0.25rem;
+  }
+  .section-nav > div > div {
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .portfolio h2 {
+    font-size: min(2.6rem, 8vw);
+  }
+  .portfolio input, .portfolio textarea {
+    font-size: 1rem;
+  }
+}
+
+/* Only suppress the pointer when the custom cursor can be displayed. */
+@media (min-width: 48rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   html,
   body,
   *,
   *::before,
   *::after {
     cursor: none !important;
+  }
+}
+
+@media (min-width: 64rem) and (hover: hover) and (not (any-pointer: coarse)) {
+  .runner-controls {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .game-keys {
+    display: none;
+  }
+  .touch-hints {
+    display: block;
+  }
+}
+
+/* Leave the play area and touch targets in place when skills or combos change. */
+.runner-hud {
+  min-height: 5rem;
+}
+
+@media (max-width: 48rem) {
+  .runner-hud {
+    min-height: 8rem;
+  }
+  .runner-skills > div:first-child {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .runner-skills > div:first-child span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .game-page:is([data-phase="playing"], [data-phase="paused"], [data-phase="transition"]) {
+    padding: 0.25rem 0.75rem;
+  }
+  .game-page > header {
+    gap: 0.25rem;
+  }
+  .game-arena {
+    padding-block: 0.25rem;
+  }
+  .runner-hud {
+    min-height: 0;
+    margin-bottom: 0.25rem;
+  }
+  .runner-hud > div:first-child > div:first-child {
+    padding-block: 0.125rem;
+    min-height: 1.5rem;
+    font-size: 0.625rem;
+    gap: 0.25rem;
+  }
+  .runner-skills, .game-keys {
+    display: none;
+  }
+  .game-arena > .aspect-video {
+    width: min(100%, max(16rem, calc((100dvh - 10rem) * 16 / 9)));
+    margin-inline: auto;
+  }
+  .runner-controls {
+    margin-top: 0.25rem;
   }
 }

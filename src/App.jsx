@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Home from './pages/Home'
 import About from './pages/About'
 import Projects from './pages/Projects'
@@ -12,6 +12,8 @@ import { Cursor } from '@/components/ui/cursor'
 const sections = ['home', 'about', 'projects', 'contact']
 
 const PortfolioPage = () => {
+  const navigate = useNavigate()
+  const { hash, key } = useLocation()
   const [activeSection, setActiveSection] = useState('home')
   const programmaticScrollRef = useRef(false)
   const settleTimerRef = useRef(null)
@@ -47,10 +49,6 @@ const PortfolioPage = () => {
       } else {
         const targetTop = Math.max(0, el.getBoundingClientRect().top + window.scrollY)
         window.scrollTo({ top: targetTop, behavior })
-      }
-
-      if (window.history) {
-        window.history.replaceState(null, '', `#${id}`)
       }
 
       if (reduceMotion) {
@@ -95,26 +93,26 @@ const PortfolioPage = () => {
     window.addEventListener('scroll', handleScroll, { passive: true })
     window.addEventListener('scrollend', finishProgrammaticScroll)
 
-    const initialHash = window.location.hash.replace('#', '')
-    if (sections.includes(initialHash) && initialHash !== 'home') {
-      requestAnimationFrame(() => scrollToSection(initialHash))
-    } else {
-      window.scrollTo({ top: 0, behavior: 'auto' })
-      handleScroll()
-    }
+    window.addEventListener('resize', handleScroll)
+    const target = hash.slice(1)
+    const initialFrame = requestAnimationFrame(() => {
+      scrollToSection(sections.includes(target) ? target : 'home')
+    })
 
     return () => {
+      cancelAnimationFrame(initialFrame)
+      window.removeEventListener('resize', handleScroll)
       cancelAnimationFrame(frame)
       window.clearTimeout(settleTimerRef.current)
       window.removeEventListener('scroll', handleScroll)
       window.removeEventListener('scrollend', finishProgrammaticScroll)
     }
-  }, [getCurrentSection, scrollToSection])
+  }, [getCurrentSection, scrollToSection, hash, key])
 
   return (
-    <main className="relative bg-[#000000] min-h-screen text-[#f0f0f0]">
+    <main className="portfolio relative bg-[#000000] min-h-screen text-[#f0f0f0]">
       {/* Right-docked section navigation */}
-      <Nav activeSection={activeSection} onNavigate={scrollToSection} />
+      <Nav activeSection={activeSection} onNavigate={(id) => navigate(`/#${id}`)} />
 
       <section id="home">
         <Home />
@@ -132,7 +130,7 @@ const PortfolioPage = () => {
         <Contact />
       </section>
 
-      <footer className="w-[min(1120px,calc(100%-clamp(2rem,9vw,8rem)))] max-w-full mx-auto py-6 pb-10 border-t border-[#505050]/50">
+      <footer className="w-full max-w-[1120px] mx-auto py-6 pb-10 border-t border-[#505050]/50">
         <SiteFooter />
       </footer>
     </main>
@@ -149,22 +147,16 @@ const WebGamePage = () => {
   return <WebRunnerGame onBack={() => navigate('/')} />
 }
 
-const RouteScrollReset = () => {
-  const { pathname, hash } = useLocation()
-  useEffect(() => {
-    if (!hash) window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [pathname, hash])
-  return null
-}
-
 const App = () => (
   <BrowserRouter>
-    <RouteScrollReset />
     <Cursor />
     <Routes>
       <Route path="/" element={<PortfolioPage />} />
       <Route path="/web" element={<WebGamePage />} />
-      <Route path="*" element={<PortfolioPage />} />
+      {sections.map((id) => (
+        <Route key={id} path={`/${id}`} element={<Navigate replace to={`/#${id}`} />} />
+      ))}
+      <Route path="*" element={<Navigate replace to="/" />} />
     </Routes>
   </BrowserRouter>
 )

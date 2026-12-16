@@ -41,7 +41,7 @@ const Contact = () => {
   }
 
   return (
-    <div className="w-[min(1120px,calc(100%-clamp(2rem,9vw,8rem)))] max-w-full mx-auto py-20 md:py-28">
+    <div className="w-full max-w-[1120px] mx-auto py-20 md:py-28">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start gap-10 lg:gap-16">
         {/* Left Column: Clean editorial typography & direct links (no extra boxes) */}
         <div className="flex flex-col">
@@ -66,7 +66,7 @@ const Contact = () => {
                 Direct line
               </p>
               <a
-                className="inline-flex items-center gap-2 mt-2 text-[#ffffff] text-[clamp(1.05rem,1.4vw,1.22rem)] font-medium hover:text-[#0092cc] transition-colors group"
+                className="inline-flex items-center gap-2 mt-2 text-[#ffffff] text-[clamp(0.9rem,4vw,1.05rem)] md:text-[clamp(1.05rem,1.4vw,1.22rem)] font-medium hover:text-[#0092cc] transition-colors group"
                 href="mailto:sandeep@nau80yal.in"
                 data-cursor-hover
               >
@@ -98,7 +98,7 @@ const Contact = () => {
         </div>
 
         {/* Right Column: Single clean Form Card matching the site's card surface */}
-        <div className="relative rounded-[10px] border border-[#505050]/60 bg-[#000000] shadow-[0_0_0_1px_rgba(0,0,0,0.6),0_8px_30px_rgba(0,0,0,0.45)] transition-[border-color,box-shadow] duration-200 hover:border-[#ffffff]/60 p-6 sm:p-8 w-full">
+        <div className="relative rounded-[10px] border border-[#505050]/60 bg-[#000000] shadow-[0_0_0_1px_rgba(0,0,0,0.6),0_8px_30px_rgba(0,0,0,0.45)] transition-[border-color,box-shadow] duration-200 hover:border-[#ffffff]/60 p-4 min-[400px]:p-6 sm:p-8 w-full">
           {submitted ? (
             <div className="py-12 px-4 text-center" role="status">
               <span className="grid w-11 h-11 place-items-center mx-auto rounded-full border border-[#0092cc] text-[#0092cc]">

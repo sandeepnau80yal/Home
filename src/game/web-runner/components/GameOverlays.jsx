@@ -20,12 +20,12 @@ export function GameOverlays({
 }) {
   if (phase === 'ready') {
     return (
-      <div className="relative sm:absolute sm:inset-0 bg-[#000000]/80 backdrop-blur-[4px] flex flex-col items-center justify-center p-6 sm:p-8 text-center">
+      <div className="relative w-full h-full bg-[#000000]/80 backdrop-blur-[4px] flex flex-col items-center justify-center p-6 sm:p-8 text-center">
         <p className="mono text-[0.75rem] tracking-[0.16em] text-[#00A8FF] uppercase font-medium mb-3">
           {UI_COPY.ready.eyebrow}
         </p>
 
-        <h1 className="m-0 font-bold tracking-[-0.06em] text-[#ffffff] text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.02]">
+        <h1 className="m-0 font-bold tracking-[-0.06em] text-[#ffffff] text-[clamp(1.25rem,6.7vw,3.6rem)] leading-[1.02]">
           {UI_COPY.ready.titleLead}
           <span className="text-[#9D4EDD]">{UI_COPY.ready.titleAccent}</span>
         </h1>
@@ -75,8 +75,11 @@ export function GameOverlays({
           </Button>
         </div>
 
-        <p className="mt-5 mono text-xs text-[#a0a0a0] tracking-[0.06em]">
+        <p className="game-keys mt-5 mono text-xs text-[#a0a0a0] tracking-[0.06em]">
           SPACE ×2 JUMP · ← → STEER · BOSS AT {GAME_CONFIG.finishDistance}M
+        </p>
+        <p className="touch-hints hidden mt-5 mono text-xs text-[#a0a0a0]">
+          TAP TO JUMP · HOLD TO JUMP HIGHER · TAP AGAIN TO DOUBLE JUMP
         </p>
       </div>
     )
@@ -84,19 +87,19 @@ export function GameOverlays({
 
   if (phase === 'paused') {
     return (
-      <div className="absolute inset-0 bg-[#000000]/86 backdrop-blur-[6px] flex flex-col items-center justify-center p-6 text-center">
+      <div className="relative w-full h-full bg-[#000000]/86 backdrop-blur-[6px] flex flex-col items-center justify-center p-2 sm:p-4 text-center">
         <p className="mono text-[0.72rem] tracking-[0.14em] text-[#00A8FF] uppercase font-medium mb-2">
           {UI_COPY.paused.eyebrow}
         </p>
-        <h2 className="text-3xl sm:text-4xl font-bold text-[#ffffff] tracking-[-0.05em] mb-6">
+        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#ffffff] tracking-[-0.05em] mb-3 lg:mb-6">
           {UI_COPY.paused.title}
         </h2>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Button
             type="button"
             size="lg"
             onClick={onTogglePause}
-            className="bg-[#00A8FF] text-[#000000] hover:bg-[#ffffff] font-semibold"
+            className="px-3 sm:px-6 lg:px-8 bg-[#00A8FF] text-[#000000] hover:bg-[#ffffff] font-semibold"
           >
             <Play className="w-4 h-4 mr-1.5" />
             {UI_COPY.paused.resumeButton}
@@ -106,7 +109,7 @@ export function GameOverlays({
             size="lg"
             variant="outline"
             onClick={onStartOrRestart}
-            className="border-[#505050] bg-[#000000] text-[#f0f0f0] hover:bg-[#ffffff]/10"
+            className="px-3 sm:px-6 lg:px-8 border-[#505050] bg-[#000000] text-[#f0f0f0] hover:bg-[#ffffff]/10"
           >
             <RotateCcw className="w-4 h-4 mr-1.5" />
             {UI_COPY.paused.restartButton}
@@ -119,11 +122,11 @@ export function GameOverlays({
   if (phase === 'victory') {
     const achievements = hud.achievements || []
     return (
-      <div className="relative sm:absolute sm:inset-0 bg-[#000000]/90 backdrop-blur-[6px] flex flex-col items-center justify-center p-6 sm:p-8 text-center">
+      <div className="relative w-full h-full bg-[#000000]/90 backdrop-blur-[6px] flex flex-col items-center justify-center p-6 sm:p-8 text-center">
         <p className="mono text-[0.72rem] tracking-[0.14em] text-[#00A8FF] uppercase font-medium mb-2">
           {UI_COPY.victory.badge}
         </p>
-        <h2 className="m-0 font-bold tracking-[-0.06em] text-[#ffffff] text-[clamp(2rem,4.5vw,3.1rem)] leading-[1.03]">
+        <h2 className="m-0 font-bold tracking-[-0.06em] text-[#ffffff] text-[clamp(1.25rem,6.5vw,3.1rem)] leading-[1.03]">
           {UI_COPY.victory.titleLead}
           <span className="text-[#00A8FF]">{UI_COPY.victory.titleAccent}</span>
         </h2>
@@ -182,13 +185,13 @@ export function GameOverlays({
 
   if (phase === 'gameover') {
     return (
-      <div className="absolute inset-0 bg-[#000000]/88 backdrop-blur-[6px] flex flex-col items-center justify-center p-6 text-center">
+      <div className="relative w-full h-full bg-[#000000]/88 backdrop-blur-[6px] flex flex-col items-center justify-center p-6 text-center">
         {hud.isNewBest && (
           <p className="mono text-[0.72rem] tracking-[0.14em] text-[#00A8FF] uppercase font-medium mb-2">
             {UI_COPY.gameOver.newBestBadge}
           </p>
         )}
-        <h2 className="m-0 font-bold tracking-[-0.06em] text-[#ffffff] text-[clamp(1.9rem,4vw,2.9rem)] leading-[1.03]">
+        <h2 className="m-0 font-bold tracking-[-0.06em] text-[#ffffff] text-[clamp(1.25rem,6.5vw,2.9rem)] leading-[1.03]">
           {UI_COPY.gameOver.title}
         </h2>
         <p className="mt-3 max-w-md text-[#a0a0a0] text-sm sm:text-base leading-relaxed">{hud.quip}</p>

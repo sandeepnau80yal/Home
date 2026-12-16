@@ -1,4 +1,4 @@
-import { BATTLE_CONFIG, COMBO_CONFIG, DIFFICULTY_PRESETS } from './config'
+import { BATTLE_CONFIG, COMBO_CONFIG, DIFFICULTY_PRESETS } from './config.js'
 import {
   ACHIEVEMENT_DEFS,
   BOSS_ATTACKS,
@@ -8,7 +8,7 @@ import {
   PLAYER_BATTLE_MOVES,
   PLAYER_PROFILE,
   UI_COPY,
-} from './content'
+} from './content.js'
 
 function pickNextStance(previousStanceId) {
   const candidates = BOSS_STANCES.filter((s) => s.id !== previousStanceId)
@@ -92,7 +92,7 @@ export function resolvePlayerMove(curr, moveId) {
   if (move.kind === 'heal' && curr.healUses <= 0) return null
 
   if (move.kind === 'heal') {
-    const heal = BATTLE_CONFIG.healAmount
+    const heal = Math.min(BATTLE_CONFIG.healAmount, curr.playerMaxHp - curr.playerHp)
     const strBuff = BATTLE_CONFIG.healStrengthBuff
     const nextPlayerHp = Math.min(curr.playerMaxHp, curr.playerHp + heal)
     const nextStrength = curr.strength + strBuff

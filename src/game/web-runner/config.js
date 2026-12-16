@@ -11,6 +11,7 @@ export const GAME_CONFIG = {
   jumpVelocity: -740,
   doubleJumpVelocity: -660,
   pixelsPerMeter: 16,
+  catchOffset: 42,
   finishDistance: 750,
   transitionDuration: 1.9,
   playerDefaultX: 320,
@@ -80,8 +81,8 @@ export const BATTLE_CONFIG = {
   healAmount: 55,
   healStrengthBuff: 14,
   victoryBonusScore: 1000,
-  turnResolveDelayMs: 1300,
-  bossRecoveryDelayMs: 2600,
+  turnResolveDelayMs: 950,
+  bossRecoveryDelayMs: 1400,
   victoryOverlayDelayMs: 1400,
 }
 

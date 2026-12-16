@@ -351,6 +351,14 @@ const ImageViewer = ({
     document.documentElement.style.overflow = 'hidden'
     closeButtonRef.current?.focus({ preventScroll: true })
 
+    return () => {
+      document.body.style.overflow = previousBodyOverflow
+      document.documentElement.style.overflow = previousDocOverflow
+      previousFocus?.focus?.({ preventScroll: true })
+    }
+  }, [])
+
+  useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault()
@@ -359,10 +367,10 @@ const ImageViewer = ({
       }
 
       if (event.key === 'Tab') {
-        const focusables = dialogRef.current?.querySelectorAll(
+        const focusables = Array.from(dialogRef.current.querySelectorAll(
           'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
-        )
-        if (!focusables?.length) return
+        )).filter((el) => el.getClientRects().length > 0)
+        if (!focusables.length) return
         const first = focusables[0]
         const last = focusables[focusables.length - 1]
         if (event.shiftKey && document.activeElement === first) {
@@ -387,7 +395,7 @@ const ImageViewer = ({
       } else if (hasMultiple && event.key === 'End') {
         event.preventDefault()
         onSelectIndex(slides.length - 1)
-      } else if (activeSlide?.isGif && event.key === ' ') {
+      } else if (activeSlide?.isGif && event.key === ' ' && !event.target.closest('button')) {
         event.preventDefault()
         onToggleGif()
       } else if (activeSlide?.isGif && (event.key === 'r' || event.key === 'R')) {
@@ -397,12 +405,7 @@ const ImageViewer = ({
     }
 
     document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = previousBodyOverflow
-      document.documentElement.style.overflow = previousDocOverflow
-      previousFocus?.focus?.({ preventScroll: true })
-    }
+    return () => document.removeEventListener('keydown', handleKeyDown)
   }, [onClose, hasMultiple, move, onSelectIndex, slides.length, activeSlide?.isGif, onToggleGif, onReplayGif])
 
   const handleTouchStart = (e) => {
@@ -437,7 +440,7 @@ const ImageViewer = ({
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className="fixed z-[9990] inset-0 h-[100dvh] w-full grid grid-rows-[auto_minmax(0,1fr)_auto] gap-3 p-3 sm:p-5 md:p-7 bg-[#000000]/95 backdrop-blur-xl select-none"
+      className="fixed z-[9990] inset-0 h-[100dvh] w-full grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-3 p-3 sm:p-5 md:p-7 bg-[#000000]/95 backdrop-blur-xl select-none"
     >
       {/* Top Bar */}
       <div className="flex items-center justify-between gap-4 w-full max-w-7xl mx-auto z-20">
@@ -529,7 +532,7 @@ const ImageViewer = ({
       {/* Bottom Dock: Caption, GIF Playback Controls, Mobile Prev/Next, and Thumbnail Strip */}
       <div className="flex flex-col items-center gap-2.5 w-full max-w-5xl mx-auto z-20">
         {activeSlide?.alt && (
-          <p className="text-center text-xs text-[#a0a0a0] max-w-2xl truncate px-2">
+          <p className="text-center text-xs text-[#a0a0a0] max-w-full sm:max-w-2xl truncate px-2">
             {activeSlide.alt}
           </p>
         )}
@@ -762,7 +765,7 @@ const ProjectGallery = ({
         <>
           <button
             type="button"
-            className="absolute left-2 top-[44%] -translate-y-1/2 z-10 w-8 h-8 rounded-full border border-[#505050]/80 bg-[#000000]/85 text-[#f0f0f0] flex items-center justify-center opacity-85 md:opacity-0 md:group-hover/gallery:opacity-100 md:group-focus-within/gallery:opacity-100 hover:bg-[#ffffff] hover:text-[#000000] hover:border-[#ffffff] transition-all shadow-lg outline-none"
+            className="absolute left-2 top-[44%] -translate-y-1/2 z-10 w-8 h-8 rounded-full border border-[#505050]/80 bg-[#000000]/85 text-[#f0f0f0] flex items-center justify-center opacity-85 md:pointer-fine:opacity-0 md:group-hover/gallery:opacity-100 md:group-focus-within/gallery:opacity-100 hover:bg-[#ffffff] hover:text-[#000000] hover:border-[#ffffff] transition-all shadow-lg outline-none"
             aria-label={`Previous ${project.name} slide`}
             data-cursor-hover
             data-cursor-text="PREV"
@@ -776,7 +779,7 @@ const ProjectGallery = ({
 
           <button
             type="button"
-            className="absolute right-2 top-[44%] -translate-y-1/2 z-10 w-8 h-8 rounded-full border border-[#505050]/80 bg-[#000000]/85 text-[#f0f0f0] flex items-center justify-center opacity-85 md:opacity-0 md:group-hover/gallery:opacity-100 md:group-focus-within/gallery:opacity-100 hover:bg-[#ffffff] hover:text-[#000000] hover:border-[#ffffff] transition-all shadow-lg outline-none"
+            className="absolute right-2 top-[44%] -translate-y-1/2 z-10 w-8 h-8 rounded-full border border-[#505050]/80 bg-[#000000]/85 text-[#f0f0f0] flex items-center justify-center opacity-85 md:pointer-fine:opacity-0 md:group-hover/gallery:opacity-100 md:group-focus-within/gallery:opacity-100 hover:bg-[#ffffff] hover:text-[#000000] hover:border-[#ffffff] transition-all shadow-lg outline-none"
             aria-label={`Next ${project.name} slide`}
             data-cursor-hover
             data-cursor-text="NEXT"
@@ -820,7 +823,7 @@ const ProjectGallery = ({
               >
                 <RotateCcw className="w-3 h-3" />
               </button>
-              <span className="flex items-center gap-1 mono text-[0.58rem] text-[#a0a0a0] uppercase">
+              <span className="hidden min-[480px]:flex items-center gap-1 mono text-[0.58rem] text-[#a0a0a0] uppercase">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
                     isGifPlaying ? 'bg-[#0092cc] animate-pulse' : 'bg-[#505050]'
@@ -961,7 +964,7 @@ const ProjectCard = ({ project }) => {
 
   return (
     <>
-      <article className="relative rounded-[10px] border border-[#505050]/60 bg-[#000000] shadow-[0_0_0_1px_rgba(0,0,0,0.6),0_8px_30px_rgba(0,0,0,0.45)] transition-colors duration-200 hover:border-[#ffffff]/60 p-5 md:p-7 grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.95fr)] gap-5 lg:gap-x-8 lg:gap-y-6 items-start w-full">
+      <article className="relative rounded-[10px] border border-[#505050]/60 bg-[#000000] shadow-[0_0_0_1px_rgba(0,0,0,0.6),0_8px_30px_rgba(0,0,0,0.45)] transition-colors duration-200 hover:border-[#ffffff]/60 p-3 min-[400px]:p-5 md:p-7 grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.95fr)] gap-5 lg:gap-x-8 lg:gap-y-6 items-start w-full">
         <div className="lg:col-start-1 lg:row-start-1">
           <div className="flex items-center justify-between gap-4 w-full">
             <span className="mono text-[0.68rem] tracking-[0.13em] text-[#087099] uppercase font-medium">
@@ -1069,7 +1072,7 @@ const ProjectCard = ({ project }) => {
 }
 
 const Projects = () => (
-  <div className="w-[min(1120px,calc(100%-clamp(2rem,9vw,8rem)))] max-w-full min-h-screen mx-auto py-20 md:py-28">
+  <div className="w-full max-w-[1120px] min-h-screen mx-auto py-20 md:py-28">
     <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-14">
       <div>
         <p className="mono text-[0.68rem] tracking-[0.13em] text-[#087099] font-medium uppercase mb-3">02 / Selected work</p>

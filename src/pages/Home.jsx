@@ -4,22 +4,22 @@ import { Button } from '@/components/ui/button'
 import { ArrowUpRight, ArrowDown } from 'lucide-react'
 
 const Home = () => (
-  <div className="w-[min(1120px,calc(100%-clamp(2rem,9vw,8rem)))] max-w-full min-h-[100svh] mx-auto flex flex-col justify-between pt-[clamp(7rem,12vh,9.5rem)] pb-8 md:pb-12">
+  <div className="w-full max-w-[1120px] min-h-[100svh] mx-auto flex flex-col justify-between pt-8 sm:pt-[clamp(7rem,12vh,9.5rem)] pb-8 md:pb-12">
     <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(290px,0.8fr)] items-center gap-[clamp(2.5rem,7vw,7rem)] flex-1 py-[clamp(2.5rem,6vh,5rem)]">
-      <div className="flex flex-col">
+      <div className="min-w-0 flex flex-col [container-type:inline-size]">
         <p className="mono text-[0.82rem] tracking-[0.16em] text-[#087099] font-medium uppercase mb-5">
           MERN · C++ · PYTHON · AWS/GCP
         </p>
-        <h1 className="m-0 font-bold tracking-[-0.075em] text-[#ffffff] text-[clamp(3.2rem,6.2vw,5.2rem)] leading-[0.98] max-w-[13ch]">
+        <h1 className="m-0 font-bold tracking-[-0.075em] text-[#ffffff] text-[min(11.5cqw,3.2rem)] lg:text-[clamp(3.2rem,6.2vw,5.2rem)] leading-[0.98] max-w-[13ch]">
           I build things<br />
-          <span className="text-[#0092cc] whitespace-nowrap">
+          <span className="text-[#0092cc] sm:whitespace-nowrap">
             for the open{' '}
             <Link
               to="/web"
               data-cursor-hover
               data-cursor-text="PLAY"
               aria-label="Open secret Mario-style tech runner game"
-              className="group relative inline-block text-inherit no-underline transition-all duration-200 hover:text-[#a855f7] focus-visible:text-[#a855f7] hover:drop-shadow-[0_0_20px_rgba(168,85,247,0.85)] outline-none"
+              className="group relative inline-block text-inherit no-underline transition-colors duration-200 hover:text-[#a855f7] focus-visible:text-[#a855f7] hover:drop-shadow-[0_0_20px_rgba(168,85,247,0.85)] outline-none"
             >
               web
               <span
@@ -35,14 +35,14 @@ const Home = () => (
         </p>
         <div className="flex flex-wrap gap-3.5 mt-9">
           <Button asChild size="lg" className="bg-[#0092cc] text-[#000000] hover:bg-[#ffffff] hover:text-[#000000] font-semibold px-5.5 py-2.5">
-            <a href="#projects">
+            <Link to="/#projects">
               Explore my work <ArrowUpRight className="ml-1 w-4 h-4" />
-            </a>
+            </Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="border-[#505050] bg-[#000000]/80 text-[#f0f0f0] hover:bg-[#ffffff]/10 hover:text-[#ffffff] hover:border-[#ffffff] px-5.5 py-2.5">
-            <a href="#about">
+            <Link to="/#about">
               A little about me <ArrowDown className="ml-1 w-4 h-4" />
-            </a>
+            </Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="border-[#505050] bg-[#000000]/80 text-[#f0f0f0] hover:bg-[#ffffff]/10 hover:text-[#ffffff] hover:border-[#ffffff] px-5.5 py-2.5">
             <a
@@ -53,14 +53,14 @@ const Home = () => (
             </a>
           </Button>
         </div>
-        <div className="flex items-center gap-5 mt-11">
+        <div className="flex flex-wrap items-center gap-5 mt-11">
           <span className="mono text-[0.75rem] tracking-[0.14em] text-[#087099] uppercase">Find me elsewhere</span>
           <SocialLinks linkClassName="w-11 h-11" iconClassName="w-5 h-5" />
         </div>
       </div>
 
       <aside className="relative p-2 md:p-4 w-full max-w-[30rem] mx-auto lg:max-w-none" aria-label="Developer focus">
-        <div className="absolute -inset-x-6 -inset-y-10 overflow-hidden opacity-35 pointer-events-none" aria-hidden="true">
+        <div className="absolute -inset-x-2 sm:-inset-x-6 -inset-y-10 overflow-hidden opacity-35 pointer-events-none" aria-hidden="true">
           <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[17rem] aspect-square rounded-full border border-[#087099]/30" />
           <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[23rem] aspect-square rounded-full border border-[#087099]/30" />
           <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[29rem] aspect-square rounded-full border border-[#087099]/30" />

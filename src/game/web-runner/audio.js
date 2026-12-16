@@ -8,7 +8,12 @@ export function createSoundEngine() {
     if (typeof window === 'undefined') return null
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext
-      if (AudioCtx) ctx = new AudioCtx()
+      if (!AudioCtx) return null
+      try {
+        ctx = new AudioCtx()
+      } catch {
+        return null
+      }
     }
     if (ctx && ctx.state === 'suspended') {
       ctx.resume().catch(() => {})
@@ -40,6 +45,11 @@ export function createSoundEngine() {
   }
 
   return {
+    unlock: getCtx,
+    dispose() {
+      ctx?.close().catch(() => {})
+      ctx = null
+    },
     jump(isDouble = false) {
       if (isDouble) playTone(460, 920, 0.12, 'square', 0.05)
       else playTone(260, 640, 0.11, 'square', 0.055)

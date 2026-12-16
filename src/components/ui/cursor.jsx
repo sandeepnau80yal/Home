@@ -1,36 +1,22 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 
-const CursorContext = createContext({
-  setHoverState: () => {},
-  setCursorText: () => {},
-})
+const cursorQuery = '(min-width: 48rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 
-// eslint-disable-next-line react-refresh/only-export-components
-export const useCursor = () => useContext(CursorContext)
+export function Cursor() {
+  const [enabled, setEnabled] = useState(() => window.matchMedia(cursorQuery).matches)
 
-export function CursorTarget({ children, className = '', cursorText = '', scale = 1.35, ...props }) {
-  const { setHoverState, setCursorText } = useCursor()
+  useEffect(() => {
+    const query = window.matchMedia(cursorQuery)
+    const update = () => setEnabled(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
 
-  return (
-    <div
-      className={cn('inline-block', className)}
-      onMouseEnter={() => {
-        setHoverState(true, scale)
-        if (cursorText) setCursorText(cursorText)
-      }}
-      onMouseLeave={() => {
-        setHoverState(false, 1)
-        if (cursorText) setCursorText('')
-      }}
-      {...props}
-    >
-      {children}
-    </div>
-  )
+  return enabled ? <Pointer /> : null
 }
 
-export function Cursor({
+function Pointer({
   size = 36,
   springFactor = 0.22,
   showDot = true,
@@ -40,24 +26,17 @@ export function Cursor({
   const [isHovered, setIsHovered] = useState(false)
   const [isClicking, setIsClicking] = useState(false)
   const [cursorText, setCursorText] = useState('')
-  const [customScale, setCustomScale] = useState(1)
-
   const ringRef = useRef(null)
   const dotRef = useRef(null)
 
   const targetPos = useRef({ x: -100, y: -100 })
   const currentPos = useRef({ x: -100, y: -100 })
   const isInitialized = useRef(false)
-  const customScaleRef = useRef(1)
   const rafRef = useRef(null)
 
   // Butter-smooth lerp loop: updates direct DOM hardware transform on GPU compositor thread
   // Zero React re-renders while moving mouse, guaranteeing 60fps/120fps/144fps fluid performance
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) {
-      return
-    }
-
     const loop = () => {
       // Smooth lerp for outer follower ring
       currentPos.current.x += (targetPos.current.x - currentPos.current.x) * springFactor
@@ -82,9 +61,6 @@ export function Cursor({
 
   // Global mouse & hover tracking
   useEffect(() => {
-    if (typeof window === 'undefined') return
-    if (window.matchMedia('(pointer: coarse)').matches) return
-
     const updateInteractiveHover = (x, y) => {
       const target = document.elementFromPoint(x, y)
       if (target && target instanceof Element) {
@@ -96,7 +72,7 @@ export function Cursor({
           setIsHovered(true)
           const textAttr = interactive.getAttribute('data-cursor-text')
           setCursorText(textAttr || '')
-        } else if (!customScaleRef.current || customScaleRef.current === 1) {
+        } else {
           setIsHovered(false)
           setCursorText('')
         }
@@ -187,30 +163,15 @@ export function Cursor({
     }
   }, [])
 
-  const setHoverState = (hovered, scale = 1.35) => {
-    setIsHovered(hovered)
-    setCustomScale(hovered ? scale : 1)
-    customScaleRef.current = hovered ? scale : 1
-  }
-
-  // Calculate dynamic transform scale for ring
-  const activeScale = isClicking
-    ? 0.8
-    : cursorText
-    ? 1.6
-    : isHovered
-    ? customScale > 1
-      ? customScale
-      : 1.45
-    : 1
+  const activeScale = isClicking ? 0.8 : cursorText ? 1.6 : isHovered ? 1.45 : 1
 
   return (
-    <CursorContext.Provider value={{ setHoverState, setCursorText }}>
+    <>
       {/* Precision center pinpoint dot - gives 1:1 instantaneous click accuracy */}
       {showDot && (
         <div
           ref={dotRef}
-          className="fixed top-0 left-0 pointer-events-none z-[100001] will-change-transform hidden md:block"
+          className="fixed top-0 left-0 pointer-events-none z-[100001] will-change-transform"
           style={{ transform: 'translate3d(-100px, -100px, 0) translate(-50%, -50%)' }}
           aria-hidden="true"
         >
@@ -230,7 +191,7 @@ export function Cursor({
       {/* Fluid trailing glass ring - smooth lerp physics with glassmorphic glow */}
       <div
         ref={ringRef}
-        className="fixed top-0 left-0 pointer-events-none z-[100000] will-change-transform hidden md:block"
+        className="fixed top-0 left-0 pointer-events-none z-[100000] will-change-transform"
         style={{ transform: 'translate3d(-100px, -100px, 0) translate(-50%, -50%)' }}
         aria-hidden="true"
       >
@@ -258,7 +219,7 @@ export function Cursor({
           )}
         </div>
       </div>
-    </CursorContext.Provider>
+    </>
   )
 }
 

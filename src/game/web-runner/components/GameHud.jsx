@@ -9,7 +9,7 @@ export function GameHud({ hud }) {
   const hasDynamicStrip = hud.skills.length > 0 || hud.combo >= 2 || hud.isBossNear
 
   return (
-    <div className="mb-2.5">
+    <div className="runner-hud mb-2.5">
       <div className="relative rounded-lg border border-[#505050]/60 bg-[#050505] overflow-hidden">
         <div className="min-h-[44px] px-3.5 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mono text-xs sm:text-[0.8rem]">
           <div className="flex items-baseline gap-1.5">
@@ -74,7 +74,7 @@ export function GameHud({ hud }) {
 
       {/* Dynamic Skills & Streak Row (only rendered when populated) */}
       {hasDynamicStrip && (
-        <div className="mt-1.5 px-1 flex flex-wrap items-center justify-between gap-2 mono text-xs">
+        <div className="runner-skills mt-1.5 px-1 flex flex-wrap items-center justify-between gap-2 mono text-xs">
           {hud.skills.length > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[#a0a0a0] tracking-[0.08em]">SKILLS:</span>
