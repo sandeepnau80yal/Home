@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Home from './pages/Home'
 import About from './pages/About'
 import Projects from './pages/Projects'
 import Contact from './pages/Contact'
-import WebRunnerGame from './pages/WebRunnerGame'
 import Nav from './components/Nav'
 import SiteFooter from './components/SiteFooter'
 import { Cursor } from '@/components/ui/cursor'
 
+const WebRunnerGame = lazy(() => import('./pages/WebRunnerGame'))
 const sections = ['home', 'about', 'projects', 'contact']
 
 const PortfolioPage = () => {
@@ -144,7 +144,11 @@ const WebGamePage = () => {
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [])
 
-  return <WebRunnerGame onBack={() => navigate('/')} />
+  return (
+    <Suspense fallback={null}>
+      <WebRunnerGame onBack={() => navigate('/')} />
+    </Suspense>
+  )
 }
 
 const App = () => (

@@ -8,8 +8,112 @@
   --color-palette-light: #f0f0f0;
   --color-palette-mid: #a0a0a0;
   --color-palette-dark: #505050;
-  --color-brand-cyan: #0092cc;
+  --color-brand-cyan: #30b8e7;
   --color-brand-blue: #087099;
+}
+
+/* Keep keyboard outlines above utility resets, including in the portalled viewer. */
+:is(.portfolio, .media-viewer) :is(a, button, summary, input, textarea):focus-visible {
+  outline: 2px solid var(--color-brand-cyan);
+  outline-offset: 2px;
+}
+
+.project-gallery > button:first-of-type:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Transparent hit areas leave the visible glyphs and dots at their original sizes. */
+@media (any-pointer: coarse), (max-width: 48rem) {
+  .project-gallery {
+    container-type: inline-size;
+  }
+
+  .project-gallery > button:not(:first-of-type)::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+
+  .gallery-toolbar button:not(.slide-dots button),
+  .media-viewer button {
+    position: relative;
+  }
+
+  .gallery-toolbar button:not(.slide-dots button)::before,
+  .media-viewer button::before {
+    content: "";
+    position: absolute;
+    inset: 50% -3px auto;
+    height: 2.5rem;
+    transform: translateY(-50%);
+  }
+
+  .slide-dots {
+    gap: 0;
+  }
+
+  .slide-dots button {
+    width: 1.5rem;
+    height: 2.25rem;
+    margin-block: -0.9375rem;
+  }
+
+  .slide-dots button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @container (width < 17rem) {
+    .slide-caption {
+      padding-left: 0;
+      font-size: 0.59rem;
+      line-height: 1.25;
+    }
+
+    .gallery-toolbar > div:last-child {
+      gap: 0.25rem;
+    }
+
+    .gallery-toolbar {
+      padding-inline: 0.3125rem;
+      gap: 0.25rem;
+    }
+    .gallery-pagination {
+      padding-inline: 0.1875rem;
+      gap: 0.1875rem;
+    }
+  }
+}
+
+@container (width < 19rem) {
+  .eyebrow::before {
+    display: none;
+  }
+
+  .hero-socials {
+    gap: 0;
+    justify-content: space-between;
+  }
+
+  .hero-socials > span {
+    letter-spacing: 0.06em;
+  }
+}
+
+@container (width < 17rem) {
+  .hero-socials {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (min-width: 48rem) {
+  .portfolio header h2 br {
+    display: none;
+  }
+
+  .portfolio header h2 span {
+    margin-inline-start: 0.22em;
+  }
 }
 
 @layer base {
@@ -62,7 +166,7 @@
 
 .section-nav {
   right: var(--rail-offset);
-  height: min(calc(100dvh - 1rem), clamp(280px, 50dvh, 500px));
+  max-height: calc(100dvh - 1rem);
 }
 
 @media (min-width: 48rem) {
@@ -93,6 +197,64 @@
   }
   .portfolio input, .portfolio textarea {
     font-size: 1rem;
+  }
+}
+
+@media (max-height: 220px) {
+  .section-nav button {
+    height: calc(25dvh - 0.5rem);
+  }
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--color-brand-cyan);
+  text-transform: uppercase;
+  font-size: clamp(0.62rem, 1vw, 0.74rem);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.hero-actions a {
+  min-height: 2.875rem;
+  padding-inline: clamp(0.75rem, 3cqw, 1.25rem);
+  border-radius: 0.5rem;
+}
+
+@container (width < 29rem) {
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+  }
+
+  .hero-actions a:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .hero-actions a {
+    padding-inline: 0.5rem;
+    font-size: clamp(0.74rem, 4.2cqw, 0.875rem);
+    gap: 0.2rem;
+  }
+
+  .eyebrow::before {
+    width: 1rem;
   }
 }
 

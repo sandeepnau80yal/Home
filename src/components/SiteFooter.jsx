@@ -29,13 +29,13 @@ const SiteFooter = () => {
 
   return (
     <div className="flex flex-col items-center">
-      <p className="mono max-w-[68ch] mx-auto mb-3 text-[#a0a0a0] text-xs md:text-[0.78rem] leading-[1.7] tracking-[0.025em] text-center">
-        <span className="text-[#087099] mr-1">“</span>
+      <p className="mono max-w-[68ch] mx-auto mb-3 text-palette-mid text-xs md:text-[0.78rem] leading-[1.7] tracking-[0.025em] text-center">
+        <span className="text-brand-cyan mr-1">“</span>
         {quote}
-        <span className="text-[#087099] ml-1">”</span>
+        <span className="text-brand-cyan ml-1">”</span>
       </p>
-      <p className="mono m-0 text-[#505050] text-[0.68rem] tracking-[0.05em] text-center">
-        © {new Date().getFullYear()} <span className="text-[#087099] font-medium hover:text-[#ffffff] transition-colors">Sandeep Nau80yal</span>
+      <p className="mono m-0 text-palette-mid text-[0.68rem] tracking-[0.05em] text-center">
+        © {new Date().getFullYear()} <span className="text-brand-cyan font-medium hover:text-[#ffffff] transition-colors">Sandeep Nau80yal</span>
       </p>
     </div>
   )

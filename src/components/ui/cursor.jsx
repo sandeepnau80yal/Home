@@ -17,7 +17,7 @@ export function Cursor() {
 }
 
 function Pointer({
-  size = 36,
+  size = 30,
   springFactor = 0.22,
   showDot = true,
   className = '',
@@ -29,38 +29,33 @@ function Pointer({
   const ringRef = useRef(null)
   const dotRef = useRef(null)
 
-  const targetPos = useRef({ x: -100, y: -100 })
-  const currentPos = useRef({ x: -100, y: -100 })
-  const isInitialized = useRef(false)
-  const rafRef = useRef(null)
-
-  // Butter-smooth lerp loop: updates direct DOM hardware transform on GPU compositor thread
-  // Zero React re-renders while moving mouse, guaranteeing 60fps/120fps/144fps fluid performance
   useEffect(() => {
-    const loop = () => {
-      // Smooth lerp for outer follower ring
-      currentPos.current.x += (targetPos.current.x - currentPos.current.x) * springFactor
-      currentPos.current.y += (targetPos.current.y - currentPos.current.y) * springFactor
+    const target = { x: 0, y: 0 }
+    const current = { x: 0, y: 0 }
+    let initialized = false
+    let frame = null
+
+    const stop = () => {
+      if (frame !== null) cancelAnimationFrame(frame)
+      frame = null
+    }
+
+    const animate = () => {
+      const dx = target.x - current.x
+      const dy = target.y - current.y
+      const settled = Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1
+      current.x = settled ? target.x : current.x + dx * springFactor
+      current.y = settled ? target.y : current.y + dy * springFactor
 
       if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${currentPos.current.x}px, ${currentPos.current.y}px, 0) translate(-50%, -50%)`
+        ringRef.current.style.transform = `translate3d(${current.x}px, ${current.y}px, 0) translate(-50%, -50%)`
       }
-
       if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${targetPos.current.x}px, ${targetPos.current.y}px, 0) translate(-50%, -50%)`
+        dotRef.current.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) translate(-50%, -50%)`
       }
-
-      rafRef.current = requestAnimationFrame(loop)
+      frame = settled ? null : requestAnimationFrame(animate)
     }
 
-    rafRef.current = requestAnimationFrame(loop)
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current)
-    }
-  }, [springFactor])
-
-  // Global mouse & hover tracking
-  useEffect(() => {
     const updateInteractiveHover = (x, y) => {
       const target = document.elementFromPoint(x, y)
       if (target && target instanceof Element) {
@@ -82,35 +77,38 @@ function Pointer({
       }
     }
 
+    let syncFrame
     let syncTimer
     const scheduleHoverSync = () => {
-      if (!isInitialized.current) return
-      requestAnimationFrame(() => {
-        updateInteractiveHover(targetPos.current.x, targetPos.current.y)
+      if (!initialized) return
+      cancelAnimationFrame(syncFrame)
+      syncFrame = requestAnimationFrame(() => {
+        updateInteractiveHover(target.x, target.y)
       })
       window.clearTimeout(syncTimer)
       syncTimer = window.setTimeout(() => {
-        updateInteractiveHover(targetPos.current.x, targetPos.current.y)
+        updateInteractiveHover(target.x, target.y)
       }, 40)
     }
 
     const handleMouseMove = (e) => {
-      targetPos.current.x = e.clientX
-      targetPos.current.y = e.clientY
+      target.x = e.clientX
+      target.y = e.clientY
 
-      if (!isInitialized.current) {
-        isInitialized.current = true
-        currentPos.current.x = e.clientX
-        currentPos.current.y = e.clientY
+      if (!initialized) {
+        initialized = true
+        current.x = e.clientX
+        current.y = e.clientY
       }
+      if (frame === null) frame = requestAnimationFrame(animate)
       setIsVisible(true)
 
       updateInteractiveHover(e.clientX, e.clientY)
     }
 
     const handleScroll = () => {
-      if (!isInitialized.current) return
-      updateInteractiveHover(targetPos.current.x, targetPos.current.y)
+      if (!initialized) return
+      updateInteractiveHover(target.x, target.y)
     }
 
     const handleMouseDown = () => setIsClicking(true)
@@ -121,23 +119,28 @@ function Pointer({
     const handleClick = () => scheduleHoverSync()
 
     const handleMouseLeave = () => {
+      stop()
+      initialized = false
       setIsVisible(false)
       setIsHovered(false)
       setIsClicking(false)
       setCursorText('')
     }
 
-    const handleMouseEnter = (e) => {
-      setIsVisible(true)
-      targetPos.current.x = e.clientX
-      targetPos.current.y = e.clientY
-      currentPos.current.x = e.clientX
-      currentPos.current.y = e.clientY
-      updateInteractiveHover(e.clientX, e.clientY)
+    const handleWindowBlur = () => {
+      stop()
+      setIsVisible(false)
+      setIsClicking(false)
     }
 
-    const handleWindowBlur = () => setIsVisible(false)
-    const handleWindowFocus = () => setIsVisible(true)
+    const handleWindowFocus = () => {
+      if (initialized) handleMouseMove({ clientX: target.x, clientY: target.y })
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) handleWindowBlur()
+      else if (document.hasFocus()) handleWindowFocus()
+    }
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true })
     window.addEventListener('scroll', handleScroll, { passive: true })
@@ -145,11 +148,14 @@ function Pointer({
     window.addEventListener('mouseup', handleMouseUp)
     window.addEventListener('click', handleClick)
     document.addEventListener('mouseleave', handleMouseLeave)
-    document.addEventListener('mouseenter', handleMouseEnter)
+    document.addEventListener('mouseenter', handleMouseMove)
     window.addEventListener('blur', handleWindowBlur)
     window.addEventListener('focus', handleWindowFocus)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
+      stop()
+      cancelAnimationFrame(syncFrame)
       window.clearTimeout(syncTimer)
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('scroll', handleScroll)
@@ -157,13 +163,14 @@ function Pointer({
       window.removeEventListener('mouseup', handleMouseUp)
       window.removeEventListener('click', handleClick)
       document.removeEventListener('mouseleave', handleMouseLeave)
-      document.removeEventListener('mouseenter', handleMouseEnter)
+      document.removeEventListener('mouseenter', handleMouseMove)
       window.removeEventListener('blur', handleWindowBlur)
       window.removeEventListener('focus', handleWindowFocus)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
-  }, [])
+  }, [springFactor])
 
-  const activeScale = isClicking ? 0.8 : cursorText ? 1.6 : isHovered ? 1.45 : 1
+  const activeScale = isClicking ? 0.8 : cursorText ? 1.65 : isHovered ? 1.35 : 1
 
   return (
     <>
@@ -197,13 +204,14 @@ function Pointer({
       >
         <div
           className={cn(
-            'rounded-full backdrop-blur-[3px] flex items-center justify-center transition-all duration-200 ease-out',
+            'rounded-full flex items-center justify-center transition-all duration-200 ease-out',
             isVisible ? 'opacity-100' : 'opacity-0',
+            cursorText && 'backdrop-blur-md',
             isClicking
               ? 'bg-[#ffffff]/30 border border-[#ffffff] shadow-[0_0_24px_rgba(255,255,255,0.45)]'
               : isHovered
-              ? 'bg-[#ffffff]/15 border border-[#ffffff]/85 shadow-[0_0_24px_rgba(255,255,255,0.25)]'
-              : 'bg-[#ffffff]/[0.08] border border-[#a0a0a0]/60 shadow-[0_0_16px_rgba(255,255,255,0.12),inset_0_0_8px_rgba(255,255,255,0.06)]',
+              ? 'bg-[#ffffff]/[0.04] border border-[#ffffff]/85 shadow-[0_0_24px_rgba(255,255,255,0.25)]'
+              : 'bg-[#ffffff]/[0.02] border border-[#a0a0a0]/60 shadow-[0_0_16px_rgba(255,255,255,0.12),inset_0_0_8px_rgba(255,255,255,0.06)]',
             className
           )}
           style={{

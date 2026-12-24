@@ -4,15 +4,15 @@ import { Button } from '@/components/ui/button'
 import { ArrowUpRight, ArrowDown } from 'lucide-react'
 
 const Home = () => (
-  <div className="w-full max-w-[1120px] min-h-[100svh] mx-auto flex flex-col justify-between pt-8 sm:pt-[clamp(7rem,12vh,9.5rem)] pb-8 md:pb-12">
-    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(290px,0.8fr)] items-center gap-[clamp(2.5rem,7vw,7rem)] flex-1 py-[clamp(2.5rem,6vh,5rem)]">
+  <div className="w-full max-w-[1120px] min-h-[100svh] mx-auto flex flex-col justify-between pt-6 sm:pt-16 pb-7 md:pb-10">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.66fr)_minmax(17rem,1fr)] items-center gap-12 lg:gap-[7vw] flex-1 py-[clamp(2.5rem,6vh,5rem)]">
       <div className="min-w-0 flex flex-col [container-type:inline-size]">
-        <p className="mono text-[0.82rem] tracking-[0.16em] text-[#087099] font-medium uppercase mb-5">
+        <p className="eyebrow mono mb-6">
           MERN · C++ · PYTHON · AWS/GCP
         </p>
-        <h1 className="m-0 font-bold tracking-[-0.075em] text-[#ffffff] text-[min(11.5cqw,3.2rem)] lg:text-[clamp(3.2rem,6.2vw,5.2rem)] leading-[0.98] max-w-[13ch]">
+        <h1 className="m-0 font-bold tracking-[-0.065em] text-white text-[min(11.6cqw,5rem)] leading-[1.04]">
           I build things<br />
-          <span className="text-[#0092cc] sm:whitespace-nowrap">
+          <span className="text-brand-cyan whitespace-nowrap">
             for the open{' '}
             <Link
               to="/web"
@@ -30,21 +30,21 @@ const Home = () => (
             .
           </span>
         </h1>
-        <p className="max-w-[34rem] mt-7 text-[#a0a0a0] text-[clamp(0.98rem,1.4vw,1.12rem)] leading-[1.8]">
+        <p className="max-w-[34rem] mt-6 text-palette-mid text-[clamp(1rem,1.3vw,1.12rem)] leading-[1.7]">
           Hey, I'm Sandeep. I've built ephemeral chat rooms, a raycasting engine in Pygame, an EPUB reader, and a modded Minecraft server on AWS.
         </p>
-        <div className="flex flex-wrap gap-3.5 mt-9">
-          <Button asChild size="lg" className="bg-[#0092cc] text-[#000000] hover:bg-[#ffffff] hover:text-[#000000] font-semibold px-5.5 py-2.5">
+        <div className="hero-actions mt-8">
+          <Button asChild size="lg" className="bg-brand-cyan text-black font-semibold">
             <Link to="/#projects">
               Explore my work <ArrowUpRight className="ml-1 w-4 h-4" />
             </Link>
           </Button>
-          <Button asChild variant="outline" size="lg" className="border-[#505050] bg-[#000000]/80 text-[#f0f0f0] hover:bg-[#ffffff]/10 hover:text-[#ffffff] hover:border-[#ffffff] px-5.5 py-2.5">
+          <Button asChild variant="outline" size="lg" className="border-white/20">
             <Link to="/#about">
               A little about me <ArrowDown className="ml-1 w-4 h-4" />
             </Link>
           </Button>
-          <Button asChild variant="outline" size="lg" className="border-[#505050] bg-[#000000]/80 text-[#f0f0f0] hover:bg-[#ffffff]/10 hover:text-[#ffffff] hover:border-[#ffffff] px-5.5 py-2.5">
+          <Button asChild variant="ghost" size="lg" className="text-palette-light">
             <a
               href="/Sandeep%20Nautiyal%20-%20Resume.pdf"
               download="Sandeep-Nautiyal-Resume.pdf"
@@ -53,45 +53,36 @@ const Home = () => (
             </a>
           </Button>
         </div>
-        <div className="flex flex-wrap items-center gap-5 mt-11">
-          <span className="mono text-[0.75rem] tracking-[0.14em] text-[#087099] uppercase">Find me elsewhere</span>
-          <SocialLinks linkClassName="w-11 h-11" iconClassName="w-5 h-5" />
+        <div className="hero-socials flex flex-wrap items-center gap-x-4 mt-9">
+          <span className="mono text-[0.67rem] tracking-[0.13em] text-palette-mid uppercase">Find me elsewhere</span>
+          <SocialLinks linkClassName="size-11" iconClassName="size-[1.15rem]" />
         </div>
       </div>
 
-      <aside className="relative p-2 md:p-4 w-full max-w-[30rem] mx-auto lg:max-w-none" aria-label="Developer focus">
-        <div className="absolute -inset-x-2 sm:-inset-x-6 -inset-y-10 overflow-hidden opacity-35 pointer-events-none" aria-hidden="true">
-          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[17rem] aspect-square rounded-full border border-[#087099]/30" />
-          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[23rem] aspect-square rounded-full border border-[#087099]/30" />
-          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[29rem] aspect-square rounded-full border border-[#087099]/30" />
-        </div>
-
-        <div className="relative rounded-[12px] border border-[#505050]/60 bg-[#000000] shadow-[0_0_0_1px_rgba(0,0,0,0.6),0_12px_40px_rgba(0,0,0,0.5)] transition-[border-color,box-shadow] duration-200 hover:border-[#ffffff]/60 p-6 md:p-8">
-          <div className="grid place-items-center w-[clamp(7.5rem,13vw,9.5rem)] aspect-square mx-auto my-7 overflow-hidden rounded-full border border-[#505050] bg-[#000000] shadow-[0_0_0_6px_rgba(0,146,204,0.08),0_0_30px_rgba(0,146,204,0.12)]">
-            <img src="/Profile.jpg" alt="Sandeep Nau80yal" className="block w-full h-full object-cover rounded-full aspect-square" />
+      <aside className="w-full max-w-[21rem] sm:max-lg:max-w-none sm:max-lg:grid sm:max-lg:grid-cols-[minmax(0,17rem)_1fr] sm:max-lg:items-center sm:max-lg:gap-10 lg:justify-self-end" aria-label="Developer focus">
+        <img
+          src="/Profile.jpg"
+          alt="Sandeep Nau80yal"
+          width="400"
+          height="400"
+          className="block w-full rounded-xl grayscale hover:grayscale-0 transition-[filter] duration-300"
+        />
+        <div className="flex items-start justify-between gap-4 pt-5 sm:max-lg:pt-0 sm:max-lg:flex-col-reverse">
+          <div>
+            <span className="eyebrow mono">Currently exploring</span>
+            <p className="mt-2 text-palette-light text-base leading-snug">
+              Cloud infrastructure<br /> Developer tools<br /> &amp; AI Integration
+            </p>
           </div>
-
-          <div className="flex items-center justify-between gap-4 pt-5 mt-5 border-t border-[#505050]/60">
-            <div>
-              <span className="mono text-xs text-[#087099] uppercase tracking-widest font-medium">Currently exploring</span>
-              <p className="mt-1.5 text-[#f0f0f0] text-sm md:text-[0.95rem] leading-snug">
-                Cloud infrastructure<br /> Developer tools<br /> &amp; AI Integration
-              </p>
-            </div>
-            <img
-              src="/icons/bat.svg"
-              alt="Bat"
-              className="w-7 h-7 object-contain opacity-75 hover:opacity-100 transition-opacity"
-            />
-          </div>
+          <img src="/icons/bat.svg" alt="Bat" className="size-8 mt-1" />
         </div>
       </aside>
     </div>
 
-    <div className="flex items-center gap-4 text-[#087099] mono text-[0.62rem] tracking-[0.13em] uppercase pt-6 mt-auto">
-      <span className="w-14 h-px bg-[#505050]" />
+    <div className="flex items-center gap-4 text-palette-mid mono text-[0.62rem] tracking-[0.13em] uppercase pt-6 mt-auto">
+      <span className="w-8 h-px bg-brand-cyan" />
       <span>Scroll to explore</span>
-      <span className="w-14 h-px bg-[#505050]" />
+      <span className="flex-1 h-px bg-white/15" />
     </div>
   </div>
 )

@@ -23,7 +23,7 @@ export function SocialIcon({ href, label, className = '', children }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className={`inline-flex items-center justify-center rounded-full border border-[#505050] bg-transparent transition-colors duration-150 hover:border-[#ffffff] hover:bg-[#ffffff]/10 group ${className || 'w-9 h-9'}`}
+      className={`inline-flex items-center justify-center rounded-full transition-colors duration-150 hover:bg-white/10 group ${className || 'w-9 h-9'}`}
     >
       {children}
     </a>
@@ -32,10 +32,10 @@ export function SocialIcon({ href, label, className = '', children }) {
 
 export function SocialLinks({ className = '', linkClassName = '', iconClassName = 'w-4 h-4' }) {
   return (
-    <div className={`flex items-center gap-2.5 ${className}`}>
+    <div className={`flex items-center gap-0.5 ${className}`}>
       {socialPlatforms.map(({ name, href, path }) => (
         <SocialIcon key={name} href={href} label={name} className={linkClassName}>
-          <svg className={`${iconClassName} fill-[#a0a0a0] group-hover:fill-[#ffffff] transition-colors duration-150`} viewBox="0 0 24 24">
+          <svg className={`${iconClassName} fill-palette-light group-hover:fill-brand-cyan transition-colors duration-150`} viewBox="0 0 24 24">
             <path d={path} />
           </svg>
         </SocialIcon>
