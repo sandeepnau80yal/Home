@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { webProjects } from '../lib/projects'
 import { SocialLinks } from '../components/SocialLinks'
 import { Button } from '@/components/ui/button'
 import { ArrowUpRight, ArrowDown } from 'lucide-react'
@@ -31,7 +32,7 @@ const Home = () => (
           </span>
         </h1>
         <p className="max-w-[34rem] mt-6 text-palette-mid text-[clamp(1rem,1.3vw,1.12rem)] leading-[1.7]">
-          Hey, I'm Sandeep. I've built ephemeral chat rooms, a raycasting engine in Pygame, an EPUB reader, and a modded Minecraft server on AWS.
+          Hey, I’m Sandeep, a developer based in Gurgaon. I build web apps and experiment with graphics and cloud infrastructure.
         </p>
         <div className="hero-actions mt-8">
           <Button asChild size="lg" className="bg-brand-cyan text-black font-semibold">
@@ -53,7 +54,30 @@ const Home = () => (
             </a>
           </Button>
         </div>
-        <div className="hero-socials flex flex-wrap items-center gap-x-4 mt-9">
+        <nav
+          aria-label="Project shortcuts"
+          className="mt-6 grid gap-x-3 border-t border-white/15 pt-3 @min-[31rem]:grid-cols-3"
+        >
+          {webProjects.map(({ id, name, live, icon: Icon, shortcut }) => (
+            <a
+              key={id}
+              href={live}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group grid min-h-12 grid-cols-[auto_1fr_auto] items-center gap-x-2 rounded-md py-2 @min-[31rem]:grid-cols-[auto_1fr]"
+            >
+              <Icon aria-hidden="true" className="size-[1.15rem] text-brand-cyan @min-[31rem]:row-span-2" />
+              <span className="flex items-center gap-1 text-[0.93rem] font-semibold leading-snug text-white transition-colors group-hover:text-brand-cyan group-focus-visible:text-brand-cyan">
+                {name}
+                <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
+              <span className="text-[0.81rem] leading-snug text-palette-mid @max-[17rem]:col-start-2 @min-[31rem]:col-start-2">
+                {shortcut}
+              </span>
+            </a>
+          ))}
+        </nav>
+        <div className="hero-socials flex flex-wrap items-center gap-x-4 mt-5">
           <span className="mono text-[0.67rem] tracking-[0.13em] text-palette-mid uppercase">Find me elsewhere</span>
           <SocialLinks linkClassName="size-11" iconClassName="size-[1.15rem]" />
         </div>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 310" fill="#191b17" stroke="#191b17" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .accents { color: #f9f9f4 }
+    }
+  </style>
+  <defs>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
+      <circle cx="2" cy="2" r="1" stroke="none"/>
+    </pattern>
+    <pattern id="lines" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(43)">
+      <path d="M0 0v6" stroke-width="2.4"/>
+    </pattern>
+    <clipPath id="opening">
+      <path d="M0 0h440v116l-96 22-75 42-188-33-81-33Z"/>
+    </clipPath>
+    <path id="spark" d="M0-18Q1-2 14 0Q1 2 0 18Q-2 2-14 0Q-2-2 0-18Z"/>
+  </defs>
+
+  <!-- Ground shadow and the back rim of the open box -->
+  <path d="m96 243 69-43 201 30q12 2 1 8l-90 50q-6 3-16 1L96 253q-14-3 0-10Z"/>
+  <path fill="#c0fa62" d="m78 143 82-40 195 32-84 46Z"/>
+  <path d="m96 144 67-32 174 26-66 39Z"/>
+
+  <g clip-path="url(#opening)">
+    <!-- Pencil -->
+    <g transform="translate(87 73) rotate(-29)">
+      <path fill="#ffcc54" d="M-10 29 0 0l10 29v110h-20Z"/>
+      <path fill="#fff7df" d="M-10 29 0 0l10 29-5-3-5 3-5-3Z"/>
+      <path d="M-3 10 0 0l3 10Z"/>
+      <path d="M-4 30v95M5 30v95" stroke-width="2.2"/>
+    </g>
+
+    <!-- Ruler -->
+    <g transform="translate(205 22) rotate(10)">
+      <rect x="4" width="42" height="176" rx="4"/>
+      <rect width="42" height="176" rx="4" fill="#cbbaff"/>
+      <circle cx="21" cy="14" r="5" fill="#f9f9f4" stroke-width="2.5"/>
+      <path d="M1 30h16M1 40h9M1 50h9M1 60h16M1 70h9M1 80h9M1 90h16M1 100h9M1 110h9M1 120h16" stroke-width="2.6"/>
+    </g>
+
+    <!-- Spanner -->
+    <g transform="translate(151 68) rotate(-20)">
+      <path fill="#fffef8" d="M-14 128V29A33 33 0 0 1-14-31V-3L0 5 14-3v-28a33 33 0 0 1 0 60v99Z"/>
+      <path d="M15-30v27L0 6l-14-8v-6L0 0l10-6v-22Z"/>
+      <path fill="#d5d6ce" stroke="none" d="M5 26q22-9 24-31 4 23-17 33v90H5Z"/>
+      <path d="M-5 122V44q0-8 5-8t5 8v78" fill="#d5d6ce" stroke-width="2.5"/>
+      <path d="M-25 1q1 11 10 17" fill="none" stroke-width="2.4"/>
+    </g>
+
+    <!-- Browser window -->
+    <g transform="translate(227 63) rotate(10)">
+      <rect x="5" y="2" width="123" height="111" rx="9"/>
+      <rect width="123" height="111" rx="9" fill="#fffef8"/>
+      <path fill="#ddd3ff" d="M0 24V9a9 9 0 0 1 9-9h105a9 9 0 0 1 9 9v15Z"/>
+      <g stroke="none">
+        <circle cx="13" cy="12" r="3"/>
+        <circle cx="24" cy="12" r="3"/>
+        <circle cx="35" cy="12" r="3"/>
+      </g>
+      <path d="M86 12h25" stroke-width="2.7"/>
+      <path fill="none" stroke-width="6" d="M44 46 28 59l16 13m35-26 16 13-16 13M68 39 55 79"/>
+    </g>
+  </g>
+
+  <!-- Riveted body and rolled edges -->
+  <path fill="#c0fa62" d="m83 156 187 31-5 92-167-31q-6-1-7-8Z"/>
+  <path fill="#91c844" d="m270 183 80-41-9 88q-1 5-6 8l-70 41Z"/>
+  <path fill="url(#dots)" stroke="none" d="m271 188 76-41-9 86-71 42Z"/>
+  <path fill="#9ada48" stroke="none" d="m86 165 182 32v9L87 173Z"/>
+  <path d="M75 144q0-3 5-2l192 34-1 23-192-34q-3-1-3-5Z" fill="#d1ff80"/>
+  <path d="m272 176 80-41q4-2 4 2l-2 17-83 45Z" fill="#a1de50"/>
+  <path d="m97 240 168 31 71-40" fill="none" stroke-width="2.5"/>
+  <path d="m108 185 2 26m1 10v4m134-9-1 31" fill="none" stroke-width="2.6"/>
+  <path d="m289 203 45-25-2 15-44 25Z"/>
+  <path stroke="#fffef8" stroke-width="1.5" d="m295 205 33-18"/>
+  <path fill="url(#lines)" stroke="none" d="m281 257 54-31-2 5-52 30Z"/>
+  <g stroke="none">
+    <circle cx="91" cy="154" r="3"/><circle cx="255" cy="183" r="3"/>
+    <circle cx="284" cy="182" r="3"/><circle cx="342" cy="151" r="3"/>
+  </g>
+
+  <!-- Metal clasp -->
+  <g transform="matrix(1 .18 0 1 153 149)">
+    <rect x="3" y="3" width="41" height="50" rx="6"/>
+    <rect width="41" height="50" rx="6" fill="#fffef8"/>
+    <rect x="-2" y="12" width="45" height="13" rx="4" fill="#d5d6ce"/>
+    <path d="M13 35h15v6H13Z" stroke-width="2"/>
+  </g>
+
+  <!-- Ink accents -->
+  <g class="accents" color="#191b17" stroke="currentColor" fill="currentColor">
+    <use href="#spark" x="52" y="115" fill="#c0fa62" stroke-width="3"/>
+    <use href="#spark" x="382" y="77" stroke-width="2"/>
+    <use href="#spark" transform="translate(368 51) scale(.52)" fill="#c0fa62"/>
+    <use href="#spark" transform="translate(65 239) scale(.55)"/>
+    <path d="m369 175 18-7m-16 20 27 3m-31 10 11 7M92 49 75 35m32 3-6-17" fill="none"/>
+  </g>
+</svg>

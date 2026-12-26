@@ -10,115 +10,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react'
-
-const projects = [
-  {
-    id: 'oryn-reader',
-    name: 'OrynReader',
-    stack: 'JAVASCRIPT / EPUB',
-    description: 'A lightweight EPUB reader built in vanilla JavaScript, with a React + Pretext rebuild in progress.',
-    tags: ['JavaScript', 'epub.js', 'React'],
-    github: 'https://github.com/sandeepnau80yal/OrynReader',
-    live: 'https://oryn.nau80yal.in/',
-    media: {
-      type: 'gallery',
-      images: [
-        {
-          src: '/images/projects/oryn-reader/01home.png',
-          label: 'Sign In',
-          alt: 'Oryn Reader sign-in screen',
-        },
-        {
-          src: '/images/projects/oryn-reader/02library.png',
-          label: 'Library',
-          alt: 'Oryn Reader library view with uploaded books',
-        },
-        {
-          src: '/images/projects/oryn-reader/03dark.png',
-          label: 'Dark Theme',
-          alt: 'Oryn Reader displaying a book in dark theme',
-        },
-        {
-          src: '/images/projects/oryn-reader/04sepia.png',
-          label: 'Sepia Theme',
-          alt: 'Oryn Reader displaying a book in sepia theme',
-        },
-      ],
-    },
-  },
-
-  {
-    id: 'saycaster',
-    name: 'SayCaster',
-    stack: 'PYTHON / PYGAME',
-    description: 'A pseudo-3D raycasting engine built with custom vector math, trigonometric rendering, and fisheye correction.',
-    tags: ['Python', 'PyGame', 'Vector Math'],
-    github: 'https://github.com/sandeepnau80yal/SayCaster',
-    media: {
-      type: 'gallery',
-      images: [
-        {
-          src: '/images/projects/saycaster/preview-still.png',
-          label: 'Still',
-          alt: 'SayCaster raycasting engine screenshot with 2D minimap',
-        },
-        {
-          src: '/images/projects/saycaster/preview.gif',
-          optimizedSrc: '/images/projects/saycaster/preview.webp',
-          poster: '/images/projects/saycaster/preview-still.png',
-          isGif: true,
-          label: 'Demo GIF',
-          alt: 'SayCaster live raycasting demo animation',
-        },
-      ],
-    },
-  },
-
-  {
-    id: 'abyss-chat',
-    name: 'AbyssChat',
-    stack: 'MERN / REAL-TIME',
-    description: 'Ephemeral chat rooms that vanish when empty. No backend persistence — privacy by design.',
-    tags: ['React', 'Node.js', 'Express', 'Socket.io'],
-    github: 'https://github.com/sandeepnau80yal/AbyssChat',
-    live: 'https://abyss.nau80yal.in/',
-    media: {
-      type: 'gallery',
-      images: [
-        {
-          src: '/images/projects/abyss-chat/01home.png',
-          label: 'Home',
-          alt: 'AbyssChat home screen with options to create or join a room',
-        },
-        {
-          src: '/images/projects/abyss-chat/02join.png',
-          label: 'Join Room',
-          alt: 'AbyssChat joining a room with a room code',
-        },
-        {
-          src: '/images/projects/abyss-chat/03pass.png',
-          label: 'Password',
-          alt: 'AbyssChat room password prompt',
-        },
-        {
-          src: '/images/projects/abyss-chat/04interface.png',
-          label: 'Live Room',
-          alt: 'AbyssChat live room with messages and participant status',
-        },
-      ],
-    },
-  },
-
-  {
-    id: 'mc-ec2',
-    name: 'Minecraft EC2',
-    stack: 'AWS / EC2',
-    description: 'A self-hosted Minecraft server on AWS, configured for ten concurrent players with mods and server tuning.',
-    tags: ['AWS', 'Linux', 'EC2', 'DevOps'],
-    github: '',
-    media: { type: 'single', image: null },
-  },
-]
+import { webProjects, engineeringProjects } from '../lib/projects'
 
 // Share the animation between the inline gallery and the viewer, including replays.
 const EMPTY_SLIDES = []
@@ -982,9 +874,9 @@ const ProjectCard = ({ project, number }) => {
             </span>
           </div>
 
-          <h3 className="m-0 mt-3 font-bold text-[#ffffff] text-[clamp(1.6rem,3vw,2.6rem)] tracking-[-0.045em]">
+          <h4 className="m-0 mt-3 font-bold text-[#ffffff] text-[clamp(1.6rem,3vw,2.6rem)] tracking-[-0.045em]">
             {project.name}
-          </h3>
+          </h4>
           <p className="mt-2 text-palette-mid text-base leading-[1.7]">{project.description}</p>
         </div>
 
@@ -1005,6 +897,16 @@ const ProjectCard = ({ project, number }) => {
               mediaImgRef={mediaImgRef}
               onOpen={openViewer}
             />
+          ) : project.media.type === 'illustration' ? (
+            <div
+              aria-hidden="true"
+              className="flex h-52 items-center justify-center overflow-hidden rounded-lg bg-[#f9f9f4] px-[5%] text-[#191b17] [color-scheme:light] [container-type:inline-size] sm:h-72"
+            >
+              <span className="whitespace-nowrap text-[8cqw] font-bold leading-none tracking-[-0.07em]">
+                Web tools<span className="ml-[0.08em] inline-block size-[0.18em] rounded-full border-[0.035em] border-current bg-[#c0fa62]" />
+              </span>
+              <img src={project.media.src} loading="lazy" width="440" height="310" className="max-h-full w-[56%] object-contain" alt="" />
+            </div>
           ) : (
             <MinecraftPreview />
           )}
@@ -1026,6 +928,7 @@ const ProjectCard = ({ project, number }) => {
             {project.live && (
               <a
                 href={project.live}
+                aria-label={`${project.name} live site`}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor-hover
@@ -1037,6 +940,7 @@ const ProjectCard = ({ project, number }) => {
             {project.github && (
               <a
                 href={project.github}
+                aria-label={`${project.name} source code`}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor-hover
@@ -1078,6 +982,17 @@ const ProjectCard = ({ project, number }) => {
   )
 }
 
+const ProjectGroup = ({ title, projects, offset = 0 }) => (
+  <section className="mt-12 first:mt-0">
+    <h3 className="mono mb-4 text-xs uppercase tracking-[0.12em] text-palette-light">
+      {title}
+    </h3>
+    {projects.map((project, index) => (
+      <ProjectCard key={project.id} project={project} number={offset + index + 1} />
+    ))}
+  </section>
+)
+
 const Projects = () => (
   <div className="w-full max-w-[1120px] mx-auto pt-16 md:pt-24">
     <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-14">
@@ -1090,9 +1005,8 @@ const Projects = () => (
     </header>
 
     <div className="w-full border-b border-white/15">
-      {projects.map((project, index) => (
-        <ProjectCard key={project.id} project={project} number={index + 1} />
-      ))}
+      <ProjectGroup title="Web applications" projects={webProjects} />
+      <ProjectGroup title="Engineering projects" projects={engineeringProjects} offset={webProjects.length} />
     </div>
   </div>
 )

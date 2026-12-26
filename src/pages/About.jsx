@@ -23,7 +23,7 @@ const About = () => (
           Hi, I’m Sandeep, a developer based in Gurgaon-NCR. I build robust systems and enjoy understanding how things work under the hood. From secure real-time communication with AbyssChat to a raycasting engine built from scratch with SayCaster, I like turning ideas into working systems.
         </p>
         <p className="text-palette-mid text-[0.96rem] leading-[1.85] mt-4">
-          I’ve also built OrynReader, worked with AWS infrastructure, and experimented across different areas of software development. I learn new technologies by putting them to work in projects, not just reading about them.
+          I’ve also built Oryn Reader, worked with AWS infrastructure, and experimented across different areas of software development. I learn new technologies by putting them to work in projects, not just reading about them.
         </p>
         <p className="text-palette-mid text-[0.96rem] leading-[1.85] mt-4">
           The <span className="mono text-brand-cyan font-semibold">“80”</span> in nau80yal is a nod to the legacy port <span className="mono text-brand-cyan font-medium">80</span> — a small reminder that the things I make are meant to connect ideas with people.
